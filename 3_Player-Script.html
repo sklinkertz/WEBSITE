@@ -22,9 +22,42 @@
     document.head.appendChild(css);
   }
 
-  function mountAll() {
-    if (window.CheesyPlayer) window.CheesyPlayer.mountAll(SELECTOR);
+  // Autoplay nur bei Feldern mit data-autoplay (Projektseiten), nicht bei Reels.
+  // Erst mit Ton versuchen; blockt der Browser das (Seite direkt per Link
+  // geöffnet, noch kein Klick), startet der Film stumm. Ton dann über den Lautsprecher-Button.
+  function autoplay(player) {
+    var v = player.video;
+    var start = function () {
+      var p = v.play();
+      if (!p || !p.catch) return;
+      p.catch(function () {
+        v.muted = true;
+        var q = v.play();
+        if (q && q.catch) q.catch(function () {});
+      });
+    };
+    if (v.readyState >= 1) start();
+    else v.addEventListener('loadedmetadata', start, { once: true });
   }
+
+  function mountAll() {
+    if (!window.CheesyPlayer) return;
+    var nodes = document.querySelectorAll(SELECTOR);
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var p = window.CheesyPlayer.mount(n);
+      if (n.hasAttribute('data-autoplay') && !n._skAutoplayed) {
+        n._skAutoplayed = true;
+        autoplay(p);
+      }
+    }
+  }
+
+  // Immer nur ein Film gleichzeitig (z. B. auf Reel-Seiten mit mehreren Filmen).
+  document.addEventListener('play', function (e) {
+    var vids = document.querySelectorAll('.cp-video');
+    for (var i = 0; i < vids.length; i++) if (vids[i] !== e.target) vids[i].pause();
+  }, true);
 
   // Cargo lädt Seiten nachträglich: neue Player-Felder automatisch starten.
   function watch() {
