@@ -48,6 +48,9 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Projektseite / Player ---------- */
 .sk-project { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
 .sk-player, .sk-project iframe { display: block; width: 95%; margin: 0 auto; aspect-ratio: 16/9; height: auto; background: #141414; border: 0; }
+/* Player "Website Player SIMON K" (Skript: 3_Player-Script.html) */
+.sk-project .cp { --cp-accent: var(--sk-orange); width: 95%; margin: 0 auto; font-family: var(--sk-mono); font-size: 12px; }
+.sk-project .cp.cp-fullscreen { width: 100%; margin: 0; }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
 .sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
 .sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }

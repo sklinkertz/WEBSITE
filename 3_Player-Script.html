@@ -1,0 +1,46 @@
+<!-- ============================================================
+     Simon Klinkertz: Player "Website Player SIMON K" für alle Filme
+     In Cargo: Site Settings → "CSS/HTML" → Tab "HTML", diesen Block
+     ganz einfügen. Er lädt Player-CSS und -JS aus dem Repository
+     sklinkertz/Website-Player-SIMON-K (über jsDelivr) und startet den
+     Player auf jeder Filmseite, auch wenn Cargo Seiten ohne Neuladen
+     wechselt.
+
+     Player aktualisieren: die Versionsnummer (Commit) in PLAYER_BASE
+     durch den neuesten Commit des Player-Repositorys ersetzen.
+     ============================================================ -->
+<script>
+(function () {
+  var PLAYER_BASE = 'https://cdn.jsdelivr.net/gh/sklinkertz/Website-Player-SIMON-K@8e8535edce804e841f648bccf99bf037ef6d7419/';
+  var SELECTOR = '[data-cheesy-player]';
+
+  if (!document.querySelector('link[data-sk-player-css]')) {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = PLAYER_BASE + 'src/player.css';
+    css.setAttribute('data-sk-player-css', '');
+    document.head.appendChild(css);
+  }
+
+  function mountAll() {
+    if (window.CheesyPlayer) window.CheesyPlayer.mountAll(SELECTOR);
+  }
+
+  // Cargo lädt Seiten nachträglich: neue Player-Felder automatisch starten.
+  function watch() {
+    mountAll();
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; mountAll(); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  if (window.CheesyPlayer) { watch(); return; }
+  var js = document.createElement('script');
+  js.src = PLAYER_BASE + 'src/player.js';
+  js.onload = watch;
+  document.head.appendChild(js);
+})();
+</script>
