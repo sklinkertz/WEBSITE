@@ -3,15 +3,17 @@
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
      1. Oben die Namen eintragen: Regie, Projekt, Produktion (ohne Labels).
         Hintergrundbild: assets/headshot-reel.jpg in Cargo hochladen und den Link in src eintragen.
-        Bildausschnitt verschieben: object-position, z. B. "center 28%" (zweiter Wert = vertikal).
+        Bildausschnitt verschieben: object-position, z. B. "center 38%" (zweiter Wert = vertikal).
      2. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
      Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
      Das Website-Menü ist auf Reel-Seiten automatisch ausgeblendet.
      Kein data-autoplay: hier startet nichts von allein, es läuft immer nur ein Film.
+     data-scrub: Maus über dem Film scrubbt durch den Film, ein Klick spielt ab dieser Stelle.
+     data-no-fullscreen: kein Vollbild.
      ============================================================ -->
 <div class="sk-reel">
   <div class="sk-reel-hero">
-    <img class="sk-reel-hero-img" src="https://example.com/simon-klinkertz.jpg" alt="Simon Klinkertz" style="object-position: center 28%;">
+    <img class="sk-reel-hero-img" src="https://example.com/simon-klinkertz.jpg" alt="Simon Klinkertz" style="object-position: center 38%;">
     <p class="sk-reel-head">
       <span>Director Name</span>
       <span>Brand “Project Title”</span>
@@ -21,32 +23,32 @@
 
   <div class="sk-reel-grid">
     <section class="sk-reel-item">
-      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></div>
+      <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></div>
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
-      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"></div>
+      <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"></div>
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
-      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"></div>
+      <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"></div>
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
-      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"></div>
+      <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"></div>
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
-      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"></div>
+      <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"></div>
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
-      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"></div>
+      <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"></div>
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
   </div>

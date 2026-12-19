@@ -61,6 +61,10 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
 .sk-reel .cp { --cp-accent: var(--sk-orange); font-family: var(--sk-mono); font-size: 12px; }
+.cp[data-no-fullscreen] .cp-fs { display: none; }
+.cp[data-scrub] .cp-video { cursor: ew-resize; }
+@media (hover: hover) { .cp[data-scrub] .cp-bigplay { display: none; } }
+.cp[data-scrub].cp-playing .cp-video { cursor: pointer; }
 .sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
 @media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-hero { aspect-ratio: 3 / 4; min-height: 0; margin-bottom: 40px; } .sk-reel-head { font-size: 22px; padding: 0 18px 18px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }

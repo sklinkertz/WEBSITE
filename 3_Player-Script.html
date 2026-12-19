@@ -40,16 +40,46 @@
     else v.addEventListener('loadedmetadata', start, { once: true });
   }
 
+  // data-no-fullscreen: kein Vollbild (Button per CSS ausgeblendet, Doppelklick und Taste "f" gesperrt).
+  function noFullscreen(root) {
+    root.addEventListener('dblclick', function (e) { e.stopPropagation(); e.preventDefault(); }, true);
+    root.addEventListener('keydown', function (e) { if (e.key === 'f') e.stopPropagation(); }, true);
+  }
+
+  // data-scrub: Maus über dem Film = durch den Film scrubben (solange er nicht läuft).
+  // Die Position der Maus von links nach rechts entspricht der Zeit im Film,
+  // die Timeline zeigt sie an. Ein Klick spielt ab der gezeigten Stelle ab.
+  function hoverScrub(player) {
+    var root = player.root, v = player.video, pending = null, raf = 0;
+    function apply() {
+      raf = 0;
+      if (pending === null || !isFinite(v.duration) || v.duration <= 0) return;
+      var t = pending * v.duration;
+      pending = null;
+      try { v.currentTime = t; } catch (e) {}
+      player._renderProgress(t / v.duration, t);
+    }
+    root.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || !v.paused) return;
+      if (e.target.closest && e.target.closest('.cp-controls')) return;
+      var r = root.getBoundingClientRect();
+      pending = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width));
+      if (!raf) raf = requestAnimationFrame(apply);
+    });
+    if (v.readyState < 1) v.addEventListener('loadedmetadata', apply, { once: true });
+  }
+
   function mountAll() {
     if (!window.CheesyPlayer) return;
     var nodes = document.querySelectorAll(SELECTOR);
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
       var p = window.CheesyPlayer.mount(n);
-      if (n.hasAttribute('data-autoplay') && !n._skAutoplayed) {
-        n._skAutoplayed = true;
-        autoplay(p);
-      }
+      if (n._skSetup) continue;
+      n._skSetup = true;
+      if (n.hasAttribute('data-autoplay')) autoplay(p);
+      if (n.hasAttribute('data-no-fullscreen')) noFullscreen(n);
+      if (n.hasAttribute('data-scrub')) hoverScrub(p);
     }
   }
 
