@@ -2,17 +2,22 @@
      REEL-VORLAGE: individuelles Reel für Regie und Produktion.
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
      1. Oben die Namen eintragen: Regie, Projekt, Produktion (ohne Labels).
+        Hintergrundbild: in src den Link zu deinem Foto eintragen (Querformat, mind. 2000 px breit).
+        Bildausschnitt verschieben: object-position, z. B. "center 30%" (zweiter Wert = vertikal).
      2. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
      Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
      Das Website-Menü ist auf Reel-Seiten automatisch ausgeblendet.
      Kein data-autoplay: hier startet nichts von allein, es läuft immer nur ein Film.
      ============================================================ -->
 <div class="sk-reel">
-  <p class="sk-reel-head">
-    <span>Director Name</span>
-    <span>Brand “Project Title”</span>
-    <span>Production Company</span>
-  </p>
+  <div class="sk-reel-hero">
+    <img class="sk-reel-hero-img" src="https://example.com/simon-klinkertz.jpg" alt="Simon Klinkertz" style="object-position: center 30%;">
+    <p class="sk-reel-head">
+      <span>Director Name</span>
+      <span>Brand “Project Title”</span>
+      <span>Production Company</span>
+    </p>
+  </div>
 
   <div class="sk-reel-grid">
     <section class="sk-reel-item">
