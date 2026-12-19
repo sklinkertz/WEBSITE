@@ -32,6 +32,29 @@ test.describe('Übersicht', () => {
   });
 });
 
+test.describe('Kategorie-Seiten', () => {
+  for (const cat of ['commercial', 'music-video', 'fashion', 'car']) {
+    test(`Hover-Scrubbing auf ${cat}`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'Kein Hover auf Touch-Geräten');
+      await page.goto(`/#${cat}`);
+      const card = page.locator('.sk-card[data-scrub-src]').first();
+      await expect(card).toBeVisible();
+      const box = await card.boundingBox();
+      await page.mouse.move(box.x + 10, box.y + box.height / 2);
+      await expect.poll(() => card.evaluate((e) => e._skFrames ? e._skFrames.count : 0), { timeout: 20000 }).toBeGreaterThan(2);
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
+      await expect(card).toHaveClass(/sk-scrubbing/);
+    });
+  }
+
+  test('Karte ohne Film (Dyson) bleibt unverändert', async ({ page }) => {
+    await page.goto('/#commercial');
+    const dyson = page.locator('.sk-card[href="#dyson"]');
+    await expect(dyson).toBeVisible();
+    expect(await dyson.locator('.sk-card-scrub').count()).toBe(0);
+  });
+});
+
 test.describe('Projektseite', () => {
   test('Player startet beim direkten Öffnen automatisch (ggf. stumm)', async ({ page }) => {
     await page.goto('/#neon-rain');

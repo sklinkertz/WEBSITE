@@ -32,31 +32,33 @@
   </div>
 </div>
 </template>
-<template id="p-car"><div class="sk-grid">
-  <a class="sk-card" href="#round-twelve">
+<template id="p-car"><!-- Hover-Scrubbing: data-scrub-src = Link zum Film (MP4). Ohne das Attribut bleibt die Karte wie bisher. -->
+<div class="sk-grid">
+  <a class="sk-card" href="#round-twelve" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="Round Twelve">
     <span class="sk-card-title">Round Twelve</span>
   </a>
-  <a class="sk-card" href="#first-light">
+  <a class="sk-card" href="#first-light" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="First Light">
     <span class="sk-card-title">First Light</span>
   </a>
 </div>
 </template>
-<template id="p-commercial"><div class="sk-grid">
+<template id="p-commercial"><!-- Hover-Scrubbing: data-scrub-src = Link zum Film (MP4). Ohne das Attribut bleibt die Karte wie bisher. -->
+<div class="sk-grid">
   <a class="sk-card" href="#dyson">
     <img src="media/thumb.jpg" alt="Dyson">
     <span class="sk-card-title">Dyson</span>
   </a>
-  <a class="sk-card" href="#neon-rain">
+  <a class="sk-card" href="#neon-rain" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="LUMEN “Neon Rain”">
     <span class="sk-card-title">LUMEN “Neon Rain”</span>
   </a>
-  <a class="sk-card" href="#overdrive">
+  <a class="sk-card" href="#overdrive" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="VOLTA Motors “Overdrive”">
     <span class="sk-card-title">VOLTA Motors “Overdrive”</span>
   </a>
-  <a class="sk-card" href="#never-stop">
+  <a class="sk-card" href="#never-stop" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="STRIDE “Never Stop”">
     <span class="sk-card-title">STRIDE “Never Stop”</span>
   </a>
@@ -123,12 +125,13 @@
   </div>
 </div>
 </template>
-<template id="p-fashion"><div class="sk-grid">
-  <a class="sk-card" href="#white-room">
+<template id="p-fashion"><!-- Hover-Scrubbing: data-scrub-src = Link zum Film (MP4). Ohne das Attribut bleibt die Karte wie bisher. -->
+<div class="sk-grid">
+  <a class="sk-card" href="#white-room" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="ATELIER NORD SS26">
     <span class="sk-card-title">ATELIER NORD SS26</span>
   </a>
-  <a class="sk-card" href="#after-hours">
+  <a class="sk-card" href="#after-hours" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="NOX “After Hours”">
     <span class="sk-card-title">NOX “After Hours”</span>
   </a>
@@ -152,16 +155,17 @@
   </div>
 </div>
 </template>
-<template id="p-music-video"><div class="sk-grid">
-  <a class="sk-card" href="#spotlight">
+<template id="p-music-video"><!-- Hover-Scrubbing: data-scrub-src = Link zum Film (MP4). Ohne das Attribut bleibt die Karte wie bisher. -->
+<div class="sk-grid">
+  <a class="sk-card" href="#spotlight" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="Mara Lux – Spotlight">
     <span class="sk-card-title">Mara Lux – Spotlight</span>
   </a>
-  <a class="sk-card" href="#red-room">
+  <a class="sk-card" href="#red-room" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="KAYO – Red Room">
     <span class="sk-card-title">KAYO – Red Room</span>
   </a>
-  <a class="sk-card" href="#dust">
+  <a class="sk-card" href="#dust" data-scrub-src="media/sample.mp4">
     <img src="media/thumb.jpg" alt="Dune Theory – Dust">
     <span class="sk-card-title">Dune Theory – Dust</span>
   </a>
@@ -534,7 +538,7 @@
     });
   }
 
-  // Übersicht: Karten mit data-scrub-src. Maus über der Karte = durch den
+  // Übersicht und Kategorie-Seiten: Karten mit data-scrub-src. Maus über der Karte = durch den
   // Film scrubben. Nur Standbilder, kein Videoplayer; ein Klick öffnet die Projektseite.
   var CARD_FRAMES = 48, CARD_W = 400;
   function cardScrub(card) {
