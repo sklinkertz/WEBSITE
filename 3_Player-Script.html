@@ -1,0 +1,177 @@
+<!-- ============================================================
+     Simon Klinkertz: Player "Website Player SIMON K" für alle Filme
+     In Cargo: Site Settings → "CSS/HTML" → Tab "HTML", diesen Block
+     ganz einfügen. Er lädt Player-CSS und -JS aus dem Repository
+     sklinkertz/Website-Player-SIMON-K (über jsDelivr) und startet den
+     Player auf jeder Filmseite, auch wenn Cargo Seiten ohne Neuladen
+     wechselt.
+
+     Player aktualisieren: die Versionsnummer (Commit) in PLAYER_BASE
+     durch den neuesten Commit des Player-Repositorys ersetzen.
+     ============================================================ -->
+<script>
+(function () {
+  var PLAYER_BASE = 'https://cdn.jsdelivr.net/gh/sklinkertz/Website-Player-SIMON-K@8e8535edce804e841f648bccf99bf037ef6d7419/';
+  var SELECTOR = '[data-cheesy-player]';
+
+  if (!document.querySelector('link[data-sk-player-css]')) {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = PLAYER_BASE + 'src/player.css';
+    css.setAttribute('data-sk-player-css', '');
+    document.head.appendChild(css);
+  }
+
+  // Autoplay nur bei Feldern mit data-autoplay (Projektseiten), nicht bei Reels.
+  // Erst mit Ton versuchen; blockt der Browser das (Seite direkt per Link
+  // geöffnet, noch kein Klick), startet der Film stumm. Ton dann über den Lautsprecher-Button.
+  function autoplay(player) {
+    var v = player.video;
+    var start = function () {
+      var p = v.play();
+      if (!p || !p.catch) return;
+      p.catch(function () {
+        v.muted = true;
+        var q = v.play();
+        if (q && q.catch) q.catch(function () {});
+      });
+    };
+    if (v.readyState >= 1) start();
+    else v.addEventListener('loadedmetadata', start, { once: true });
+  }
+
+  // data-no-fullscreen: kein Vollbild (Button per CSS ausgeblendet, Doppelklick und Taste "f" gesperrt).
+  function noFullscreen(root) {
+    root.addEventListener('dblclick', function (e) { e.stopPropagation(); e.preventDefault(); }, true);
+    root.addEventListener('keydown', function (e) { if (e.key === 'f') e.stopPropagation(); }, true);
+  }
+
+  // data-scrub: Maus über dem Film = durch den Film scrubben (solange er nicht läuft).
+  // Die Position der Maus von links nach rechts entspricht der Zeit im Film,
+  // die Timeline zeigt sie an. Ein Klick spielt ab der gezeigten Stelle ab.
+  // Flüssig: Beim ersten Hovern werden im Hintergrund FRAMES Standbilder aus dem
+  // Film gezogen (grob nach fein). Beim Scrubben erscheint sofort das nächste
+  // Standbild; das echte Videobild wird nur nachgeladen, ohne Seeks zu stauen.
+  var FRAMES = 72, FRAME_W = 640;
+
+  function buildFrameCache(player, cache) {
+    var src = player.src || '';
+    if (/\.m3u8(\?|$)/i.test(src)) return; // HLS: kein Cache, nur direktes Scrubben
+    var probe = document.createElement('video');
+    probe.muted = true; probe.preload = 'auto'; probe.playsInline = true; probe.src = src;
+    // Reihenfolge grob nach fein: 0, 1/2, 1/4, 3/4, 1/8 ...
+    var order = [], seen = {};
+    for (var step = FRAMES; step >= 1; step = Math.floor(step / 2)) {
+      for (var i = 0; i < FRAMES; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
+      if (step === 1) break;
+    }
+    var k = 0;
+    function next() {
+      if (k >= order.length || !document.contains(player.root)) { probe.removeAttribute('src'); probe.load(); return; }
+      probe.currentTime = (order[k] / (FRAMES - 1)) * Math.max(0, probe.duration - 0.05);
+    }
+    probe.addEventListener('seeked', function () {
+      var w = FRAME_W, h = Math.round(w * (probe.videoHeight || 9) / (probe.videoWidth || 16));
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      try { c.getContext('2d').drawImage(probe, 0, 0, w, h); cache.frames[order[k]] = c; cache.count++; } catch (e) {}
+      k++; next();
+    });
+    probe.addEventListener('loadedmetadata', next, { once: true });
+  }
+
+  function hoverScrub(player) {
+    var root = player.root, v = player.video;
+    var cache = root._skFrames = { frames: [], count: 0 }, started = false;
+    var overlay = document.createElement('canvas');
+    overlay.className = 'sk-scrub-frame';
+    v.insertAdjacentElement('afterend', overlay);
+    var ctx = overlay.getContext('2d');
+    var target = null, seeking = false, raf = 0, ratio = 0;
+
+    function nearestFrame(idx) {
+      for (var d = 0; d < FRAMES; d++) {
+        if (cache.frames[idx - d]) return cache.frames[idx - d];
+        if (cache.frames[idx + d]) return cache.frames[idx + d];
+      }
+      return null;
+    }
+    function showFrame() {
+      raf = 0;
+      var d = v.duration;
+      if (!isFinite(d) || d <= 0) return;
+      player._renderProgress(ratio, ratio * d);
+      var f = nearestFrame(Math.round(ratio * (FRAMES - 1)));
+      if (f) {
+        if (overlay.width !== f.width || overlay.height !== f.height) { overlay.width = f.width; overlay.height = f.height; }
+        ctx.drawImage(f, 0, 0);
+        overlay.classList.add('sk-on');
+      }
+      target = ratio * d;
+      if (!seeking) seekNow();
+    }
+    function seekNow() {
+      if (target === null) return;
+      seeking = true;
+      var t = target; target = null;
+      try { (typeof v.fastSeek === 'function' && cache.count < FRAMES / 2) ? v.fastSeek(t) : (v.currentTime = t); } catch (e) { seeking = false; }
+    }
+    v.addEventListener('seeked', function () {
+      seeking = false;
+      if (target !== null) { seekNow(); return; }
+      if (v.paused) player._renderProgress(ratio, v.currentTime);
+      overlay.classList.remove('sk-on'); // echtes Bild ist da
+    });
+    v.addEventListener('play', function () { overlay.classList.remove('sk-on'); target = null; });
+
+    root.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse' || started) return;
+      started = true;
+      buildFrameCache(player, cache);
+    });
+    root.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || !v.paused) return;
+      if (e.target.closest && e.target.closest('.cp-controls')) return;
+      var r = root.getBoundingClientRect();
+      ratio = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width));
+      if (!raf) raf = requestAnimationFrame(showFrame);
+    });
+  }
+
+  function mountAll() {
+    if (!window.CheesyPlayer) return;
+    var nodes = document.querySelectorAll(SELECTOR);
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var p = window.CheesyPlayer.mount(n);
+      if (n._skSetup) continue;
+      n._skSetup = true;
+      if (n.hasAttribute('data-autoplay')) autoplay(p);
+      if (n.hasAttribute('data-no-fullscreen')) noFullscreen(n);
+      if (n.hasAttribute('data-scrub')) hoverScrub(p);
+    }
+  }
+
+  // Immer nur ein Film gleichzeitig (z. B. auf Reel-Seiten mit mehreren Filmen).
+  document.addEventListener('play', function (e) {
+    var vids = document.querySelectorAll('.cp-video');
+    for (var i = 0; i < vids.length; i++) if (vids[i] !== e.target) vids[i].pause();
+  }, true);
+
+  // Cargo lädt Seiten nachträglich: neue Player-Felder automatisch starten.
+  function watch() {
+    mountAll();
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; mountAll(); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  if (window.CheesyPlayer) { watch(); return; }
+  var js = document.createElement('script');
+  js.src = PLAYER_BASE + 'src/player.js';
+  js.onload = watch;
+  document.head.appendChild(js);
+})();
+</script>
