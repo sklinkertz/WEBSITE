@@ -44,6 +44,13 @@ a { color: inherit; text-decoration: none; }
 .sk-card-title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 12px; color: var(--sk-fg); opacity: 0; transition: opacity .3s; }
 .sk-card:hover img { filter: brightness(.35); }
 .sk-card:hover .sk-card-title { opacity: 1; }
+/* TEST: Hover-Scrubbing auf der Übersicht (Karten mit data-scrub-src) */
+.sk-card-scrub { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.sk-card.sk-scrubbing .sk-card-scrub { visibility: visible; }
+.sk-card-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--sk-orange); opacity: 0; transition: opacity .2s; }
+.sk-card[data-scrub-src]:hover .sk-card-bar { opacity: 1; }
+.sk-card[data-scrub-src]:hover img { filter: none; }
+.sk-card[data-scrub-src] .sk-card-title { align-items: flex-end; justify-content: flex-start; text-align: left; padding: 12px 14px 14px; text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 16px rgba(0,0,0,.5); }
 
 /* ---------- Projektseite / Player ---------- */
 .sk-project { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }

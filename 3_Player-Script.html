@@ -54,7 +54,9 @@
   // Standbild; das echte Videobild wird nur nachgeladen, ohne Seeks zu stauen.
   var FRAMES = 72, FRAME_W = 640;
 
-  function buildFrameCache(player, cache) {
+  // source: { src, root }, opts: { frames, width } (optional)
+  function buildFrameCache(player, cache, opts) {
+    var FRAMES = (opts && opts.frames) || 72, FRAME_W = (opts && opts.width) || 640;
     var src = player.src || '';
     if (/\.m3u8(\?|$)/i.test(src)) return; // HLS: kein Cache, nur direktes Scrubben
     var probe = document.createElement('video');
@@ -137,7 +139,51 @@
     });
   }
 
+  // Übersicht (TEST): Karten mit data-scrub-src. Maus über der Karte = durch den
+  // Film scrubben. Nur Standbilder, kein Videoplayer; ein Klick öffnet die Projektseite.
+  var CARD_FRAMES = 48, CARD_W = 400;
+  function cardScrub(card) {
+    var src = card.getAttribute('data-scrub-src');
+    var cache = card._skFrames = { frames: [], count: 0 }, started = false, timer = 0, raf = 0, ratio = 0;
+    var canvas = document.createElement('canvas'); canvas.className = 'sk-card-scrub';
+    var bar = document.createElement('span'); bar.className = 'sk-card-bar';
+    card.insertBefore(canvas, card.querySelector('.sk-card-title'));
+    card.appendChild(bar);
+    var ctx = canvas.getContext('2d');
+    function draw() {
+      raf = 0;
+      bar.style.width = (ratio * 100) + '%';
+      var idx = Math.round(ratio * (CARD_FRAMES - 1)), f = null;
+      for (var d = 0; d < CARD_FRAMES && !f; d++) f = cache.frames[idx - d] || cache.frames[idx + d] || null;
+      if (!f) return;
+      if (canvas.width !== f.width || canvas.height !== f.height) { canvas.width = f.width; canvas.height = f.height; }
+      ctx.drawImage(f, 0, 0);
+      card.classList.add('sk-scrubbing');
+    }
+    card.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse' || started) return;
+      // kurz warten, damit bloßes Drüberfahren keine Filme lädt
+      timer = setTimeout(function () { started = true; buildFrameCache({ src: src, root: card }, cache, { frames: CARD_FRAMES, width: CARD_W }); }, 150);
+    });
+    card.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = card.getBoundingClientRect();
+      ratio = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width));
+      if (!raf) raf = requestAnimationFrame(draw);
+    });
+    card.addEventListener('pointerleave', function () {
+      if (!started) clearTimeout(timer);
+      card.classList.remove('sk-scrubbing');
+    });
+  }
+
+  function mountCards() {
+    var cards = document.querySelectorAll('.sk-card[data-scrub-src]');
+    for (var i = 0; i < cards.length; i++) if (!cards[i]._skFrames) cardScrub(cards[i]);
+  }
+
   function mountAll() {
+    mountCards();
     if (!window.CheesyPlayer) return;
     var nodes = document.querySelectorAll(SELECTOR);
     for (var i = 0; i < nodes.length; i++) {
