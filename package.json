@@ -1,0 +1,13 @@
+{
+  "name": "simon-klinkertz-website-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:webkit": "PW_PROJECTS=webkit,mobile-safari playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "http-server": "14.1.1"
+  }
+}

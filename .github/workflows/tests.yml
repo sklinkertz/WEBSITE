@@ -1,0 +1,48 @@
+name: Browser-Tests
+
+on:
+  push:
+    branches: [TESTS]
+  workflow_dispatch:
+
+jobs:
+  # WebKit auf dem Mac: am nächsten an Safari (gleiche Engine, H.264 wie im echten Safari)
+  webkit-mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx playwright install webkit
+      - run: npx playwright test
+        env:
+          PW_PROJECTS: webkit,mobile-safari
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-webkit-mac
+          path: playwright-report
+          retention-days: 14
+
+  chrome-firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx playwright install --with-deps chrome firefox
+      - run: npx playwright test
+        env:
+          PW_PROJECTS: chrome,firefox
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-chrome-firefox
+          path: playwright-report
+          retention-days: 14
