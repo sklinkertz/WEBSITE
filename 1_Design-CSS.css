@@ -51,17 +51,17 @@ a { color: inherit; text-decoration: none; }
 /* Player "Website Player SIMON K" (Skript: 3_Player-Script.html) */
 .sk-project .cp { --cp-accent: var(--sk-orange); width: 95%; margin: 0 auto; font-family: var(--sk-mono); font-size: 12px; }
 .sk-project .cp.cp-fullscreen { width: 100%; margin: 0; }
-/* Reel-Seiten (reel-template.html): Kopf mit Projektdaten, Filme 2 × 3 */
+/* Reel-Seiten (reel-template.html): Namen in einer Zeile, Filme 2 × 3, kein Menü */
+body:has(.sk-reel) .sk-nav { display: none; }
+body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
-.sk-reel-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 64px; padding: 20px 0 0; border-top: 1px solid var(--sk-border); }
-.sk-reel-head dt { color: var(--sk-muted); font-size: 12px; margin-bottom: 8px; }
-.sk-reel-head dd { margin: 0; font-family: var(--sk-sans); font-size: 28px; line-height: 1.15; color: var(--sk-fg); }
+.sk-reel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; margin: 0 0 64px; padding: 20px 0 0; border-top: 1px solid var(--sk-border); font-family: var(--sk-sans); font-size: 28px; line-height: 1.2; color: var(--sk-fg); }
+.sk-reel-head span + span::before { content: "/"; margin: 0 .55em; color: var(--sk-orange); }
 .sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
 .sk-reel .cp { --cp-accent: var(--sk-orange); font-family: var(--sk-mono); font-size: 12px; }
 .sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
-@media (max-width: 900px) { .sk-reel-head { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } .sk-reel-head dd { font-size: 22px; } }
-@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
+@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-head { flex-direction: column; font-size: 22px; margin-bottom: 40px; } .sk-reel-head span + span::before { content: none; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
 .sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
 .sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }

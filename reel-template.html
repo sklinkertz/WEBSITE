@@ -1,28 +1,28 @@
 <!-- ============================================================
      REEL-VORLAGE: individuelles Reel für Regie und Produktion.
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
-     1. Oben Regie, Projekt, Produktion und Datum eintragen.
+     1. Oben die Namen eintragen: Regie, Projekt, Produktion (ohne Labels).
      2. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
      Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
+     Das Website-Menü ist auf Reel-Seiten automatisch ausgeblendet.
      Kein data-autoplay: hier startet nichts von allein, es läuft immer nur ein Film.
      ============================================================ -->
 <div class="sk-reel">
-  <dl class="sk-reel-head">
-    <div><dt>Director</dt><dd>Director Name</dd></div>
-    <div><dt>Project</dt><dd>Brand “Project Title”</dd></div>
-    <div><dt>Production</dt><dd>Production Company</dd></div>
-    <div><dt>Date</dt><dd>19.12.2026</dd></div>
-  </dl>
+  <p class="sk-reel-head">
+    <span>Director Name</span>
+    <span>Brand “Project Title”</span>
+    <span>Production Company</span>
+  </p>
 
   <div class="sk-reel-grid">
     <section class="sk-reel-item">
       <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></div>
-      <p class="sk-reel-caption"><span>LUMEN “Neon Rain”</span><span class="sk-muted">Director Name · Somesuch</span></p>
+      <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
       <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"></div>
-      <p class="sk-reel-caption"><span>VOLTA Motors “Overdrive”</span><span class="sk-muted">Director Name · Production Company</span></p>
+      <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
 
     <section class="sk-reel-item">
