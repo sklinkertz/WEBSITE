@@ -1,0 +1,107 @@
+/* ============================================================
+   Simon Klinkertz — Cargo Site CSS
+   In Cargo: Design → "CSS" (Edit CSS) öffnen, alles ersetzen/einfügen.
+   Schriften: IBM Plex Mono (Text) + Space Grotesk (Titel) — in Cargo
+   unter Design → Typografie auswählen oder per @import unten laden.
+   ============================================================ */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap");
+
+:root {
+  --sk-bg: #000000;
+  --sk-fg: #e8e8e8;
+  --sk-muted: #8a8a8a;
+  --sk-orange: #ef5a1e;
+  --sk-border: #2a2a2a;
+  --sk-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sk-sans: "Space Grotesk", ui-sans-serif, sans-serif;
+}
+
+body, .content, [id="site"], .page, bodycopy {
+  background: var(--sk-bg) !important;
+  color: var(--sk-fg);
+  font-family: var(--sk-mono);
+  font-size: 12px;
+  line-height: 1.3;
+}
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Header / Navigation ---------- */
+.sk-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; padding: 32px 24px; }
+.sk-logo { font-family: var(--sk-sans); font-size: 14px; letter-spacing: .03em; text-transform: uppercase; color: var(--sk-muted); }
+.sk-logo:hover { color: var(--sk-fg); }
+.sk-nav { display: flex; flex-wrap: wrap; gap: 24px 40px; font-size: 12px; }
+.sk-nav a { color: var(--sk-orange); transition: opacity .2s; }
+.sk-nav a:hover { opacity: .7; }
+.sk-nav a.active, .sk-nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Work-Grid ---------- */
+.sk-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 8px; padding: 0 24px 80px; }
+@media (max-width: 1280px) { .sk-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1024px) { .sk-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .sk-grid { grid-template-columns: 1fr; } }
+.sk-card { position: relative; display: block; aspect-ratio: 16/9; overflow: hidden; margin-bottom: 32px; background: #141414; }
+.sk-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter .5s; }
+.sk-card-title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 12px; color: var(--sk-fg); opacity: 0; transition: opacity .3s; }
+.sk-card:hover img { filter: brightness(.35); }
+.sk-card:hover .sk-card-title { opacity: 1; }
+/* Hover-Scrubbing auf der Übersicht (Karten mit data-scrub-src) */
+.sk-card-scrub { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.sk-card.sk-scrubbing .sk-card-scrub { visibility: visible; }
+.sk-card-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--sk-orange); opacity: 0; transition: opacity .2s; }
+.sk-card[data-scrub-src]:hover .sk-card-bar { opacity: 1; }
+.sk-card[data-scrub-src]:hover img { filter: none; }
+.sk-card[data-scrub-src] .sk-card-title { align-items: flex-end; justify-content: flex-start; text-align: left; padding: 12px 14px 14px; text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 16px rgba(0,0,0,.5); }
+
+/* ---------- Projektseite / Player ---------- */
+.sk-project { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
+.sk-player, .sk-project iframe { display: block; width: 95%; margin: 0 auto; aspect-ratio: 16/9; height: auto; background: #141414; border: 0; }
+/* Player "Website Player SIMON K" (Skript: 3_Player-Script.html) */
+.sk-project .cp { --cp-accent: var(--sk-orange); width: 95%; margin: 0 auto; font-family: var(--sk-mono); font-size: 12px; }
+.sk-project .cp.cp-fullscreen { width: 100%; margin: 0; }
+/* Reel-Seiten (reel-template.html): Foto mit Namen untereinander, Filme 2 × 3, kein Menü */
+body:has(.sk-reel) .sk-nav { display: none; }
+body:has(.sk-reel) .sk-logo { pointer-events: none; }
+.sk-reel { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
+.sk-reel-hero { position: relative; display: flex; align-items: flex-end; aspect-ratio: 21 / 9; min-height: 320px; margin: 0 0 64px; overflow: hidden; background: #141414; }
+.sk-reel-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sk-reel-head { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; padding: 0 32px 28px; font-family: var(--sk-sans); font-size: 36px; line-height: 1.15; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 2px 18px rgba(0,0,0,.6), 0 0 42px rgba(0,0,0,.45); }
+.sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
+.sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
+.sk-reel .cp { --cp-accent: var(--sk-orange); font-family: var(--sk-mono); font-size: 12px; }
+.cp[data-no-fullscreen] .cp-fs { display: none; }
+.cp[data-scrub] .cp-video { cursor: ew-resize; }
+.sk-scrub-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; visibility: hidden; }
+.sk-scrub-frame.sk-on { visibility: visible; }
+@media (hover: hover) { .cp[data-scrub] .cp-bigplay { display: none; } }
+.cp[data-scrub].cp-playing .cp-video { cursor: pointer; }
+.sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
+@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-hero { aspect-ratio: 3 / 4; min-height: 0; margin-bottom: 40px; } .sk-reel-head { font-size: 22px; padding: 0 18px 18px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
+.sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
+.sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
+.sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }
+.sk-credits dl { display: grid; grid-template-columns: auto auto; gap: 12px 24px; margin: 0; line-height: 1.585; }
+.sk-credits dt { color: var(--sk-muted); }
+.sk-credits dd { margin: 0; }
+.sk-arrow { flex-shrink: 0; color: var(--sk-orange); transition: opacity .2s; }
+.sk-arrow:hover { opacity: .7; }
+@media (max-width: 767px) {
+  .sk-info { flex-direction: column; align-items: center; gap: 24px; }
+  .sk-credits { order: 1; } .sk-arrow-next { order: 2; } .sk-arrow-back { order: 3; }
+}
+
+/* ---------- Contact / About ---------- */
+.sk-about { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; font-size: 12px; }
+.sk-muted { color: var(--sk-muted); margin: 0; }
+.sk-email { display: block; margin: 12px 0 24px; font-family: var(--sk-sans); font-size: 48px; line-height: 1; color: var(--sk-orange); }
+.sk-email:hover { opacity: .7; }
+@media (max-width: 767px) { .sk-email { font-size: 24px; } }
+.sk-bio { margin-top: 96px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 48px; font-size: 14px; line-height: 1.585; }
+.sk-bio img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.sk-bio h1 { margin: 0 0 32px; font-family: var(--sk-sans); font-weight: 400; font-size: 30px; line-height: 1.17; }
+.sk-bio p { margin: 0 0 16px; color: var(--sk-muted); }
+@media (max-width: 767px) { .sk-bio { grid-template-columns: 1fr; } }
+.sk-about h2 { margin: 96px 0 40px; font-family: var(--sk-sans); font-weight: 400; font-size: 30px; line-height: 1.17; }
+.sk-awards { list-style: none; margin: 0 0 16px; padding: 0; }
+.sk-awards li { display: grid; grid-template-columns: 80px 1fr; gap: 16px; padding: 8px 0; border-top: 1px solid var(--sk-border); line-height: 1.34; }
+.sk-awards li span:first-child { color: var(--sk-muted); }
+.sk-list { color: var(--sk-muted); line-height: 1.95; }
