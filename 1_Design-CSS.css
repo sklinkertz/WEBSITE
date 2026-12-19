@@ -62,7 +62,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
 .sk-reel .cp { --cp-accent: var(--sk-orange); font-family: var(--sk-mono); font-size: 12px; }
 .sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
-@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-hero { aspect-ratio: 4 / 5; min-height: 0; margin-bottom: 40px; } .sk-reel-head { font-size: 26px; padding: 0 20px 22px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
+@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-hero { aspect-ratio: 3 / 4; min-height: 0; margin-bottom: 40px; } .sk-reel-head { font-size: 22px; padding: 0 18px 18px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
 .sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
 .sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }
