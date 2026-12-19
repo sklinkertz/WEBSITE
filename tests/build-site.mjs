@@ -14,6 +14,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'media'), { recursive: true });
 cpSync(join(root, 'tests/fixtures/sample.mp4'), join(out, 'media/sample.mp4'));
 cpSync(join(root, 'tests/fixtures/thumb.jpg'), join(out, 'media/thumb.jpg'));
+cpSync(join(root, 'tests/fixtures/sample-scrub.jpg'), join(out, 'media/sample-scrub.jpg'));
 cpSync(join(root, 'assets/headshot-reel.jpg'), join(out, 'media/headshot.jpg'));
 cpSync(join(root, '1_Design-CSS.css'), join(out, 'site.css'));
 
@@ -27,6 +28,16 @@ const localize = (html) => html
 const pages = readdirSync(root)
   .filter((f) => f.endsWith('.html') && !/^\d/.test(f))
   .map((f) => [f.slice(0, -5), localize(read(f))]);
+
+// Nur für Tests: Seite mit Sprite-Karten und einem Reel-Player mit Sprite
+const sprite = 'data-scrub-sprite="media/sample-scrub.jpg" data-scrub-grid="10x10"';
+pages.push(['test-sprite', `<div class="sk-grid">
+  <a class="sk-card" href="#neon-rain" data-scrub-src="media/sample.mp4" ${sprite}><img src="media/thumb.jpg" alt=""><span class="sk-card-title">Sprite A</span></a>
+  <a class="sk-card" href="#overdrive" ${sprite}><img src="media/thumb.jpg" alt=""><span class="sk-card-title">Sprite B</span></a>
+</div>
+<div class="sk-reel"><div class="sk-reel-grid"><section class="sk-reel-item">
+  <div class="sk-player" data-cheesy-player data-scrub data-no-fullscreen ${sprite} data-src="media/sample.mp4"></div>
+</section></div></div>`]);
 
 // Das Skript lädt src/player.js und src/player.css relativ zu PLAYER_BASE
 const loader = read('3_Player-Script.html').replace(/PLAYER_BASE = '[^']+'/, "PLAYER_BASE = './player/'");

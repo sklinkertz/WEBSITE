@@ -70,6 +70,8 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel .cp { --cp-accent: var(--sk-orange); font-family: var(--sk-mono); font-size: 12px; }
 .cp[data-no-fullscreen] .cp-fs { display: none; }
 .cp[data-scrub] .cp-video { cursor: ew-resize; }
+.sk-scrub-view { background-repeat: no-repeat; }
+.sk-scrub-probe { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .sk-scrub-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; visibility: hidden; }
 .sk-scrub-frame.sk-on { visibility: visible; }
 @media (hover: hover) { .cp[data-scrub] .cp-bigplay { display: none; } }

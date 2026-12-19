@@ -46,124 +46,401 @@
     root.addEventListener('keydown', function (e) { if (e.key === 'f') e.stopPropagation(); }, true);
   }
 
-  // data-scrub: Maus über dem Film = durch den Film scrubben (solange er nicht läuft).
-  // Die Position der Maus von links nach rechts entspricht der Zeit im Film,
-  // die Timeline zeigt sie an. Ein Klick spielt ab der gezeigten Stelle ab.
-  // Flüssig: Beim ersten Hovern werden im Hintergrund FRAMES Standbilder aus dem
-  // Film gezogen (grob nach fein). Beim Scrubben erscheint sofort das nächste
-  // Standbild; das echte Videobild wird nur nachgeladen, ohne Seeks zu stauen.
-  var FRAMES = 72, FRAME_W = 640;
+  // ---------- Scrubbing (Reel-Player und Karten) ----------
+  // Zwei Wege zu Standbildern:
+  // 1. data-scrub-sprite (empfohlen): ein vorab erzeugtes Bild mit allen Standbildern
+  //    (tools/make-scrub-sprite.sh). Lädt einmal, danach sofort flüssig.
+  // 2. Ohne Sprite: Der Browser zieht die Standbilder selbst aus dem Film.
+  //    Vier unsichtbare Videos spielen je ein Viertel des Films stumm im Zeitraffer ab und
+  //    sammeln dabei dicht Bilder. Das ist viel schneller als einzelne Sprünge im Video.
+  var SCRUB = { maxSources: 4, budget: 40e6, maxW: 480, perSecond: 4, lanes: 8, maxActive: 4, rate: 8 };
+  var scrubPool = [];
 
-  // source: { src, root }, opts: { frames, width } (optional)
-  function buildFrameCache(player, cache, opts) {
-    var FRAMES = (opts && opts.frames) || 72, FRAME_W = (opts && opts.width) || 640;
-    var src = player.src || '';
-    if (/\.m3u8(\?|$)/i.test(src)) return; // HLS: kein Cache, nur direktes Scrubben
-    var probe = document.createElement('video');
-    probe.muted = true; probe.preload = 'auto'; probe.playsInline = true; probe.src = src;
-    // Reihenfolge grob nach fein: 0, 1/2, 1/4, 3/4, 1/8 ...
-    var order = [], seen = {};
-    for (var step = FRAMES; step >= 1; step = Math.floor(step / 2)) {
-      for (var i = 0; i < FRAMES; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
-      if (step === 1) break;
+  function ScrubSource(root, src, opts) {
+    this.root = root; this.src = src || ''; this.opts = opts || {};
+    this.frames = []; this.count = 0; this.n = 0; this.duration = 0;
+    this.state = 'idle'; this.lastSlot = -1; this.hovered = false;
+    var sprite = this.opts.sprite;
+    if (sprite) {
+      var g = (this.opts.grid || '10x10').split('x');
+      this.cols = Math.max(1, parseInt(g[0], 10) || 10); this.rows = Math.max(1, parseInt(g[1], 10) || 10);
+      this.n = this.cols * this.rows;
+      this.mode = 'sprite';
+      this.view = document.createElement('div');
+      this.view.style.backgroundImage = 'url("' + sprite.replace(/"/g, '%22') + '")';
+      this.view.style.backgroundSize = (this.cols * 100) + '% ' + (this.rows * 100) + '%';
+    } else if (/\.m3u8(\?|$)/i.test(this.src)) {
+      this.mode = 'none'; // HLS: keine Standbilder, Reel-Player springt direkt im Video
+      this.view = document.createElement('div');
+    } else {
+      this.mode = 'video';
+      this.view = document.createElement('canvas');
+      this.ctx = this.view.getContext('2d');
     }
-    var k = 0;
-    function next() {
-      if (k >= order.length || !document.contains(player.root)) { probe.removeAttribute('src'); probe.load(); return; }
-      probe.currentTime = (order[k] / (FRAMES - 1)) * Math.max(0, probe.duration - 0.05);
-    }
-    probe.addEventListener('seeked', function () {
-      var w = FRAME_W, h = Math.round(w * (probe.videoHeight || 9) / (probe.videoWidth || 16));
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
-      try { c.getContext('2d').drawImage(probe, 0, 0, w, h); cache.frames[order[k]] = c; cache.count++; } catch (e) {}
-      k++; next();
-    });
-    probe.addEventListener('loadedmetadata', next, { once: true });
+    this.view.className = 'sk-scrub-view';
+    root._skFrames = this;
+    if (this.mode === 'sprite' && spriteObserver) spriteObserver.observe(root);
   }
 
+  ScrubSource.prototype.start = function () {
+    if (this.mode === 'sprite') {
+      if (this.state === 'idle') { this.state = 'loading'; this._loadSprite(); }
+      return;
+    }
+    var i = scrubPool.indexOf(this);
+    if (i >= 0) scrubPool.splice(i, 1);
+    scrubPool.push(this);
+    // Nur die zuletzt benutzten Filme behalten ihre Standbilder (Speicher)
+    while (scrubPool.length > SCRUB.maxSources) {
+      var victim = -1;
+      for (var k = 0; k < scrubPool.length; k++) {
+        var o = scrubPool[k];
+        if (o !== this && (!o.hovered || !document.contains(o.root))) { victim = k; break; }
+      }
+      if (victim < 0) break;
+      scrubPool.splice(victim, 1)[0].release();
+    }
+    if (this.state !== 'idle') return;
+    this.state = 'loading';
+    if (this.mode === 'video') this._capture();
+  };
+
+  // Speicher freigeben (wenn mehr als SCRUB.maxSources Filme Standbilder halten)
+  ScrubSource.prototype.release = function () {
+    this._stopProbe();
+    this.frames = []; this.count = 0; this.lastSlot = -1; this.state = 'idle';
+    if (this.mode === 'video' && this.view.width) { this.view.width = 0; this.view.height = 0; }
+  };
+
+  // Sprites sind klein (ca. 0,5 MB): schon laden, sobald Karte oder Player sichtbar wird
+  var spriteObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      spriteObserver.unobserve(en.target);
+      var src = en.target._skFrames;
+      if (src && src.mode === 'sprite' && src.state === 'idle') src.start();
+    });
+  }, { rootMargin: '300px' }) : null;
+
+  ScrubSource.prototype._loadSprite = function () {
+    var self = this, img = new Image();
+    img.onload = function () { self.count = self.n; self.state = 'ready'; if (self.onReady) self.onReady(); };
+    img.onerror = function () { self.state = 'failed'; };
+    img.src = this.opts.sprite;
+  };
+
+  ScrubSource.prototype._stopProbe = function () {
+    var ps = this.probes || [];
+    this.probes = null;
+    ps.forEach(function (p) {
+      try { p.pause(); p.removeAttribute('src'); p.load(); } catch (e) {}
+      if (p.parentNode) p.parentNode.removeChild(p);
+    });
+  };
+
+  // Standbilder aus dem Film ziehen: SCRUB.lanes unsichtbare Videos starten gleichzeitig an
+  // verschiedenen Stellen (Anfang, ein Viertel, Mitte, drei Viertel) und spielen ihren Abschnitt stumm
+  // im Zeitraffer ab. So gibt es sofort Bilder aus dem ganzen Film, die dann dichter werden.
+  ScrubSource.prototype._capture = function () {
+    var self = this, probes = this.probes = [];
+    var alive = function () { return self.probes === probes && document.contains(self.root); };
+    var w, h, lanesDone = 0, gapSlot = -1, waiting = [], released = false, releaseTimer = 0;
+
+    // Alle Abschnitte holen erst ihr Startbild (sofort Bilder aus dem ganzen Film),
+    // dann spielen alle gleichzeitig los. Spätestens nach 1,5 s geht es auch ohne Nachzügler los.
+    function laneReady(go) {
+      if (released) { go(); return; }
+      waiting.push(go);
+      if (!releaseTimer) releaseTimer = setTimeout(releaseAll, 1500);
+      if (waiting.length === SCRUB.lanes) releaseAll();
+    }
+    function releaseAll() {
+      if (released) return;
+      released = true; clearTimeout(releaseTimer);
+      self.strategy = 'timelapse';
+      watchJank();
+      waiting.forEach(function (f) { f(); }); waiting = [];
+    }
+
+    function makeProbe() {
+      var p = document.createElement('video');
+      p.className = 'sk-scrub-probe';
+      p.muted = true; p.playsInline = true; p.preload = 'auto';
+      p.setAttribute('muted', ''); p.setAttribute('playsinline', ''); p.setAttribute('aria-hidden', 'true');
+      self.root.appendChild(p); // im Dokument, sonst drosseln manche Browser das Dekodieren
+      p.src = self.src;
+      probes.push(p);
+      return p;
+    }
+    function slotOf(t) { return Math.max(0, Math.min(self.n - 1, Math.round(t / self.duration * (self.n - 1)))); }
+    function timeOf(slot) { return slot / (self.n - 1) * Math.max(0, self.duration - 0.05); }
+    function grab(p, slot) {
+      if (self.frames[slot] || p.readyState < 2) return;
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      try { c.getContext('2d').drawImage(p, 0, 0, w, h); } catch (e) { return; }
+      self.frames[slot] = c; self.count++;
+      if (self.onFrame) self.onFrame(slot);
+    }
+
+    // Wie viele Zeitraffer gleichzeitig laufen: nach Prozessorkernen, und weniger, sobald die
+    // Seite ruckelt (das Dekodieren mehrerer Videos kann schwächere Rechner auslasten).
+    var activeMax = Math.max(1, Math.min(SCRUB.maxActive, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
+    var running = [], queue = [];
+    function schedule(lane) {
+      if (running.length < activeMax) { running.push(lane); lane.resume(); }
+      else { lane.park(); queue.push(lane); }
+    }
+    function laneStopped(lane) {
+      var i = running.indexOf(lane);
+      if (i >= 0) running.splice(i, 1);
+      while (running.length < activeMax && queue.length) { var l = queue.shift(); running.push(l); l.resume(); }
+    }
+    function watchJank() {
+      var last = performance.now(), longs = [];
+      (function tick(t) {
+        if (!alive() || self.state !== 'loading') return;
+        if (t - last > 50) longs.push(t);
+        last = t;
+        longs = longs.filter(function (x) { return t - x < 1000; });
+        if (longs.length >= 3 && activeMax > 1) {
+          activeMax--; longs = [];
+          var l = running.pop(); // jüngsten Zeitraffer anhalten, er macht später weiter
+          if (l) { l.park(); queue.unshift(l); }
+        }
+        requestAnimationFrame(tick);
+      })(last);
+    }
+
+    // Ein Abschnitt [from, to) im Zeitraffer
+    function runLane(p, from, to) {
+      var finished = false, lane = {};
+      function done() {
+        if (finished) return; finished = true;
+        p.pause(); lanesDone++;
+        var qi = queue.indexOf(lane); if (qi >= 0) queue.splice(qi, 1);
+        laneStopped(lane);
+        if (lanesDone === SCRUB.lanes) fillGaps(probes[0]);
+      }
+      // Kommt der Zeitraffer nicht mindestens mit 1,5-facher Geschwindigkeit voran (langsame
+      // Leitung), springt dieser Abschnitt stattdessen grob nach fein durch seine Bilder.
+      var m0 = -1, w0 = 0;
+      function capture(t) {
+        if (!alive() || finished || lane.seek) return;
+        grab(p, slotOf(t));
+        if (t >= to) { done(); return; }
+        var now = performance.now();
+        if (m0 < 0) { m0 = t; w0 = now; }
+        else if (now - w0 > 1200 && (t - m0) / ((now - w0) / 1000) < 1.5) {
+          lane.seek = true; self.strategy = 'mixed'; p.pause(); seekLane();
+        }
+      }
+      // Wartende Zeitraffer laden nichts nach (sonst nehmen sie dem laufenden die Bandbreite)
+      lane.park = function () {
+        lane.pos = Math.max(from, p.currentTime || from);
+        lane.parked = true;
+        try { p.pause(); p.removeAttribute('src'); p.load(); } catch (e) {}
+      };
+      lane.resume = function () {
+        if (!alive() || finished) return;
+        if (lane.parked) {
+          lane.parked = false;
+          p.addEventListener('loadedmetadata', function () {
+            if (!alive()) return;
+            if (lane.seek) { seekLane(); return; }
+            p.addEventListener('seeked', play, { once: true });
+            p.currentTime = lane.pos;
+          }, { once: true });
+          p.src = self.src;
+          return;
+        }
+        if (lane.seek) seekLane(); else play();
+      };
+      function play() {
+        if (!alive() || finished) return;
+        p.playbackRate = SCRUB.rate;
+        m0 = -1;
+        var r = p.play();
+        if (r && r.catch) r.catch(function () { done(); }); // Abspielen verweigert: Lücken per Sprung füllen
+        if (typeof p.requestVideoFrameCallback === 'function') {
+          var cb = function (now, meta) { capture(meta.mediaTime); if (!finished && alive() && !p.paused) p.requestVideoFrameCallback(cb); };
+          p.requestVideoFrameCallback(cb);
+        } else {
+          var loop = function () { if (!alive() || finished || p.paused) return; capture(p.currentTime); requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+        }
+      }
+      p.addEventListener('seeked', function first() {
+        p.removeEventListener('seeked', first);
+        if (!alive()) return;
+        grab(p, slotOf(p.currentTime));
+        laneReady(function () { schedule(lane); });
+      });
+      // Grob nach fein: immer in die Mitte der größten Lücke dieses Abschnitts springen
+      var a = slotOf(from), z = Math.min(self.n - 1, slotOf(to)), pending = -1;
+      function seekLane() {
+        if (!alive() || finished) return;
+        var best = -1, bestLen = 0, run = 0;
+        for (var s = a; s <= z + 1; s++) {
+          if (s <= z && !self.frames[s] && self.frames[s] !== null) { run++; continue; }
+          if (run > bestLen) { bestLen = run; best = s - Math.ceil(run / 2); }
+          run = 0;
+        }
+        if (best < 0) { done(); return; }
+        pending = best; p.currentTime = timeOf(best);
+      }
+      p.addEventListener('seeked', function () {
+        if (!lane.seek || pending < 0 || !alive()) return;
+        grab(p, pending); if (!self.frames[pending]) self.frames[pending] = null;
+        pending = -1; seekLane();
+      });
+      p.addEventListener('ended', done);
+      // Erst springen, wenn das Video die Filmlänge kennt; sonst ignoriert der Browser den Sprung
+      if (p.readyState >= 1) p.currentTime = from;
+      else p.addEventListener('loadedmetadata', function () { if (alive()) p.currentTime = from; }, { once: true });
+      p.addEventListener('error', function () { if (!lane.parked && p.getAttribute('src')) done(); });
+    }
+
+    // Was beim Zeitraffer fehlt, gezielt per Sprung nachholen (größte Lücke zuerst)
+    function fillGaps(p) {
+      if (!alive()) return;
+      if (gapSlot < 0) {
+        p.addEventListener('seeked', function () {
+          if (!alive() || gapSlot < 0) return;
+          grab(p, gapSlot); if (!self.frames[gapSlot]) self.frames[gapSlot] = null; gapSlot = -1; fillGaps(p);
+        });
+        gapSlot = -2;
+      }
+      var best = -1, bestLen = 0, run = 0;
+      for (var s = 0; s <= self.n; s++) {
+        if (s < self.n && !self.frames[s] && self.frames[s] !== null) { run++; continue; }
+        if (run > bestLen) { bestLen = run; best = s - Math.ceil(run / 2); }
+        run = 0;
+      }
+      if (best < 0) {
+        self.state = 'ready';
+        self._stopProbe();
+        return;
+      }
+      gapSlot = best; p.pause(); p.currentTime = timeOf(best);
+    }
+
+    var first = makeProbe();
+    first.addEventListener('loadedmetadata', function () {
+      if (!alive()) return;
+      self.duration = first.duration;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(160, Math.min(SCRUB.maxW, Math.round((self.root.clientWidth || 400) * dpr)));
+      h = Math.round(w * (first.videoHeight || 9) / (first.videoWidth || 16));
+      var byBudget = Math.floor(SCRUB.budget / (w * h * 4));
+      self.n = Math.max(12, Math.min(byBudget, Math.round(self.duration * SCRUB.perSecond)));
+      self.root._skDur = self.duration;
+      for (var i = 0; i < SCRUB.lanes; i++) {
+        var from = self.duration * i / SCRUB.lanes, to = self.duration * (i + 1) / SCRUB.lanes;
+        runLane(i === 0 ? first : makeProbe(), from, to);
+      }
+    }, { once: true });
+  };
+
+  // Zeigt das Standbild zur Position (0…1). Gibt true zurück, wenn ein Bild zu sehen ist.
+  ScrubSource.prototype.show = function (ratio) {
+    if (!this.n || !this.count) return false;
+    var slot;
+    if (this.mode === 'sprite') {
+      slot = Math.min(this.n - 1, Math.floor(ratio * this.n));
+      if (slot !== this.lastSlot) {
+        var col = slot % this.cols, row = Math.floor(slot / this.cols);
+        this.view.style.backgroundPosition =
+          (this.cols > 1 ? col / (this.cols - 1) * 100 : 0) + '% ' + (this.rows > 1 ? row / (this.rows - 1) * 100 : 0) + '%';
+      }
+    } else {
+      var want = Math.round(ratio * (this.n - 1));
+      slot = -1;
+      for (var d = 0; d < this.n; d++) {
+        if (this.frames[want - d]) { slot = want - d; break; }
+        if (this.frames[want + d]) { slot = want + d; break; }
+      }
+      if (slot < 0) return false;
+      if (slot !== this.lastSlot) {
+        var f = this.frames[slot];
+        if (this.view.width !== f.width || this.view.height !== f.height) { this.view.width = f.width; this.view.height = f.height; }
+        this.ctx.drawImage(f, 0, 0);
+      }
+    }
+    this.lastSlot = slot;
+    this.root._skShown = this.mode === 'sprite' ? (slot + 0.5) / this.n : slot / (this.n - 1);
+    return true;
+  };
+
+  // data-scrub (Reel-Player): Maus über dem Film = scrubben, solange er nicht läuft.
+  // Die Timeline zeigt die Position, ein Klick spielt ab dort. Während die Maus sich bewegt,
+  // sind nur Standbilder zu sehen; bleibt sie kurz stehen, springt das echte Video dorthin.
   function hoverScrub(player) {
     var root = player.root, v = player.video;
-    var cache = root._skFrames = { frames: [], count: 0 }, started = false;
-    var overlay = document.createElement('canvas');
-    overlay.className = 'sk-scrub-frame';
-    v.insertAdjacentElement('afterend', overlay);
-    var ctx = overlay.getContext('2d');
-    var target = null, seeking = false, raf = 0, ratio = 0;
+    var src = new ScrubSource(root, player.src, { sprite: root.getAttribute('data-scrub-sprite'), grid: root.getAttribute('data-scrub-grid') });
+    var view = src.view;
+    view.classList.add('sk-scrub-frame');
+    v.insertAdjacentElement('afterend', view);
+    var ratio = 0, raf = 0, rest = 0, target = null, seeking = false, lastMove = 0;
 
-    function nearestFrame(idx) {
-      for (var d = 0; d < FRAMES; d++) {
-        if (cache.frames[idx - d]) return cache.frames[idx - d];
-        if (cache.frames[idx + d]) return cache.frames[idx + d];
-      }
-      return null;
-    }
-    function showFrame() {
-      raf = 0;
-      var d = v.duration;
-      if (!isFinite(d) || d <= 0) return;
-      player._renderProgress(ratio, ratio * d);
-      var f = nearestFrame(Math.round(ratio * (FRAMES - 1)));
-      if (f) {
-        if (overlay.width !== f.width || overlay.height !== f.height) { overlay.width = f.width; overlay.height = f.height; }
-        ctx.drawImage(f, 0, 0);
-        overlay.classList.add('sk-on');
-      }
-      target = ratio * d;
-      if (!seeking) seekNow();
-    }
     function seekNow() {
       if (target === null) return;
       seeking = true;
       var t = target; target = null;
-      try { (typeof v.fastSeek === 'function' && cache.count < FRAMES / 2) ? v.fastSeek(t) : (v.currentTime = t); } catch (e) { seeking = false; }
+      try { v.currentTime = t; } catch (e) { seeking = false; }
+    }
+    function render() {
+      raf = 0;
+      var d = v.duration;
+      if (!isFinite(d) || d <= 0) return;
+      root._skDur = d;
+      player._renderProgress(ratio, ratio * d);
+      if (src.show(ratio)) view.classList.add('sk-on');
+      else { target = ratio * d; if (!seeking) seekNow(); return; } // noch keine Standbilder: direkt springen
+      clearTimeout(rest);
+      rest = setTimeout(function () { if (v.paused) { target = ratio * v.duration; if (!seeking) seekNow(); } }, 140);
     }
     v.addEventListener('seeked', function () {
       seeking = false;
       if (target !== null) { seekNow(); return; }
       if (v.paused) player._renderProgress(ratio, v.currentTime);
-      overlay.classList.remove('sk-on'); // echtes Bild ist da
+      if (performance.now() - lastMove > 120) view.classList.remove('sk-on'); // echtes Bild ist da
     });
-    v.addEventListener('play', function () { overlay.classList.remove('sk-on'); target = null; });
-
+    v.addEventListener('play', function () { clearTimeout(rest); target = null; view.classList.remove('sk-on'); });
     root.addEventListener('pointerenter', function (e) {
-      if (e.pointerType !== 'mouse' || started) return;
-      started = true;
-      buildFrameCache(player, cache);
+      if (e.pointerType !== 'mouse') return;
+      src.hovered = true; src.start();
     });
+    root.addEventListener('pointerleave', function () { src.hovered = false; });
     root.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || !v.paused) return;
       if (e.target.closest && e.target.closest('.cp-controls')) return;
+      lastMove = performance.now();
       var r = root.getBoundingClientRect();
       ratio = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width));
-      if (!raf) raf = requestAnimationFrame(showFrame);
+      if (!raf) raf = requestAnimationFrame(render);
     });
   }
 
-  // Übersicht und Kategorie-Seiten: Karten mit data-scrub-src. Maus über der Karte = durch den
-  // Film scrubben. Nur Standbilder, kein Videoplayer; ein Klick öffnet die Projektseite.
-  var CARD_FRAMES = 48, CARD_W = 400;
+  // Übersicht und Kategorie-Seiten: Karten mit data-scrub-src (optional data-scrub-sprite).
+  // Maus über der Karte = durch den Film scrubben, ein Klick öffnet die Projektseite.
   function cardScrub(card) {
-    var src = card.getAttribute('data-scrub-src');
-    var cache = card._skFrames = { frames: [], count: 0 }, started = false, timer = 0, raf = 0, ratio = 0;
-    var canvas = document.createElement('canvas'); canvas.className = 'sk-card-scrub';
+    var src = new ScrubSource(card, card.getAttribute('data-scrub-src'), { sprite: card.getAttribute('data-scrub-sprite'), grid: card.getAttribute('data-scrub-grid') });
+    var view = src.view, timer = 0, raf = 0, ratio = 0, inside = false;
+    view.classList.add('sk-card-scrub');
     var bar = document.createElement('span'); bar.className = 'sk-card-bar';
-    card.insertBefore(canvas, card.querySelector('.sk-card-title'));
+    card.insertBefore(view, card.querySelector('.sk-card-title'));
     card.appendChild(bar);
-    var ctx = canvas.getContext('2d');
     function draw() {
       raf = 0;
       bar.style.width = (ratio * 100) + '%';
-      var idx = Math.round(ratio * (CARD_FRAMES - 1)), f = null;
-      for (var d = 0; d < CARD_FRAMES && !f; d++) f = cache.frames[idx - d] || cache.frames[idx + d] || null;
-      if (!f) return;
-      if (canvas.width !== f.width || canvas.height !== f.height) { canvas.width = f.width; canvas.height = f.height; }
-      ctx.drawImage(f, 0, 0);
-      card.classList.add('sk-scrubbing');
+      if (inside && src.show(ratio)) card.classList.add('sk-scrubbing');
     }
+    src.onReady = src.onFrame = function () { if (inside && !raf) raf = requestAnimationFrame(draw); };
     card.addEventListener('pointerenter', function (e) {
-      if (e.pointerType !== 'mouse' || started) return;
-      // kurz warten, damit bloßes Drüberfahren keine Filme lädt
-      timer = setTimeout(function () { started = true; buildFrameCache({ src: src, root: card }, cache, { frames: CARD_FRAMES, width: CARD_W }); }, 150);
+      if (e.pointerType !== 'mouse') return;
+      inside = true; src.hovered = true;
+      // Sprite sofort; Film erst nach kurzem Verweilen, damit bloßes Drüberfahren nichts lädt
+      timer = setTimeout(function () { src.start(); }, src.mode === 'sprite' ? 0 : 150);
     });
     card.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
@@ -172,13 +449,14 @@
       if (!raf) raf = requestAnimationFrame(draw);
     });
     card.addEventListener('pointerleave', function () {
-      if (!started) clearTimeout(timer);
+      inside = false; src.hovered = false;
+      clearTimeout(timer);
       card.classList.remove('sk-scrubbing');
     });
   }
 
   function mountCards() {
-    var cards = document.querySelectorAll('.sk-card[data-scrub-src]');
+    var cards = document.querySelectorAll('.sk-card[data-scrub-src], .sk-card[data-scrub-sprite]');
     for (var i = 0; i < cards.length; i++) if (!cards[i]._skFrames) cardScrub(cards[i]);
   }
 
@@ -199,6 +477,7 @@
 
   // Immer nur ein Film gleichzeitig (z. B. auf Reel-Seiten mit mehreren Filmen).
   document.addEventListener('play', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('cp-video')) return;
     var vids = document.querySelectorAll('.cp-video');
     for (var i = 0; i < vids.length; i++) if (vids[i] !== e.target) vids[i].pause();
   }, true);
