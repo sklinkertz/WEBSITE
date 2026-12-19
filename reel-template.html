@@ -1,22 +1,48 @@
 <!-- ============================================================
-     REEL-VORLAGE: für ein Reel, das du für jemanden zusammenstellst.
+     REEL-VORLAGE: individuelles Reel für Regie und Produktion.
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
-     Kein data-autoplay: hier startet nichts von allein.
-     Pro Film einen <section>-Block kopieren; es läuft immer nur ein Film.
+     1. Oben Regie, Projekt, Produktion und Datum eintragen.
+     2. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
+     Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
+     Kein data-autoplay: hier startet nichts von allein, es läuft immer nur ein Film.
      ============================================================ -->
-<div class="sk-project sk-reel">
-  <div class="sk-reel-head">
-    <h1>Selected Work for Name</h1>
-    <p class="sk-muted">Edited by Simon Klinkertz</p>
+<div class="sk-reel">
+  <dl class="sk-reel-head">
+    <div><dt>Director</dt><dd>Director Name</dd></div>
+    <div><dt>Project</dt><dd>Brand “Project Title”</dd></div>
+    <div><dt>Production</dt><dd>Production Company</dd></div>
+    <div><dt>Date</dt><dd>19.12.2026</dd></div>
+  </dl>
+
+  <div class="sk-reel-grid">
+    <section class="sk-reel-item">
+      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></div>
+      <p class="sk-reel-caption"><span>LUMEN “Neon Rain”</span><span class="sk-muted">Director Name · Somesuch</span></p>
+    </section>
+
+    <section class="sk-reel-item">
+      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"></div>
+      <p class="sk-reel-caption"><span>VOLTA Motors “Overdrive”</span><span class="sk-muted">Director Name · Production Company</span></p>
+    </section>
+
+    <section class="sk-reel-item">
+      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"></div>
+      <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
+    </section>
+
+    <section class="sk-reel-item">
+      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"></div>
+      <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
+    </section>
+
+    <section class="sk-reel-item">
+      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"></div>
+      <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
+    </section>
+
+    <section class="sk-reel-item">
+      <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"></div>
+      <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
+    </section>
   </div>
-
-  <section class="sk-reel-item">
-    <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></div>
-    <div class="sk-reel-caption"><span>LUMEN “Neon Rain”</span><span class="sk-muted">Director Name · Somesuch</span></div>
-  </section>
-
-  <section class="sk-reel-item">
-    <div class="sk-player" data-cheesy-player data-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"></div>
-    <div class="sk-reel-caption"><span>VOLTA Motors “Overdrive”</span><span class="sk-muted">Director Name · Production Company</span></div>
-  </section>
 </div>
