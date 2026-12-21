@@ -405,16 +405,17 @@
       if (v.paused) player._renderProgress(ratio, v.currentTime);
       if (performance.now() - lastMove > 120) view.classList.remove('sk-on'); // echtes Bild ist da
     });
-    v.addEventListener('play', function () { clearTimeout(rest); target = null; view.classList.remove('sk-on'); });
+    v.addEventListener('play', function () { clearTimeout(rest); target = null; view.classList.remove('sk-on'); root.classList.remove('sk-scrubbing'); });
     root.addEventListener('pointerenter', function (e) {
       if (e.pointerType !== 'mouse') return;
       src.hovered = true; src.start();
     });
-    root.addEventListener('pointerleave', function () { src.hovered = false; });
+    root.addEventListener('pointerleave', function () { src.hovered = false; root.classList.remove('sk-scrubbing'); });
     root.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || !v.paused) return;
       if (e.target.closest && e.target.closest('.cp-controls')) return;
       lastMove = performance.now();
+      root.classList.add('sk-scrubbing'); // Timeline in Scrub-Farbe (CSS)
       var r = root.getBoundingClientRect();
       ratio = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width));
       if (!raf) raf = requestAnimationFrame(render);
