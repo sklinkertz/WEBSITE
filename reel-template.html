@@ -1,7 +1,7 @@
 <!-- ============================================================
      REEL-VORLAGE: individuelles Reel für Regie und Produktion.
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
-     1. Oben die Namen eintragen: Regie, Projekt, Produktion (ohne Labels).
+     1. Oben eintragen: Projekt als Titel, darunter Regie und Produktion (ohne Labels).
      2. Abschluss unten: assets/headshot-square.jpg in Cargo hochladen und den Link in src eintragen.
      3. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
      Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
@@ -11,11 +11,10 @@
      data-no-fullscreen: kein Vollbild.
      ============================================================ -->
 <div class="sk-reel">
-  <p class="sk-reel-head">
-    <span>Camiller Summervalli</span>
-    <span>MoMa - Time goes by</span>
-    <span>Somesuch</span>
-  </p>
+  <header class="sk-reel-head">
+    <h1 class="sk-reel-title">MoMa - Time goes by</h1>
+    <p class="sk-reel-credits"><span>Camiller Summervalli</span><span>Somesuch</span></p>
+  </header>
 
   <div class="sk-reel-grid">
     <section class="sk-reel-item">

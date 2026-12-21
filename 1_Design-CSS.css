@@ -60,11 +60,13 @@ a { color: inherit; text-decoration: none; }
 /* Player "Website Player SIMON K" (Skript: 3_Player-Script.html) */
 .sk-project .cp { --cp-accent: #fff; width: 95%; margin: 0 auto; font-family: var(--sk-mono); font-size: 12px; }
 .sk-project .cp.cp-fullscreen { width: 100%; margin: 0; }
-/* Reel-Seiten (reel-template.html): Namen oben, Filme 2 × 3, Foto als Abschluss, kein Menü */
+/* Reel-Seiten (reel-template.html): Projekttitel groß, Regie und Produktion darunter, Filme 2 × 3, Foto als Abschluss, kein Menü */
 body:has(.sk-reel) .sk-nav { display: none; }
 body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
-.sk-reel-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 0 48px; font-family: var(--sk-sans); font-size: 28px; line-height: 1.2; color: var(--sk-fg); }
+.sk-reel-head { margin: 0 0 40px; padding-bottom: 24px; border-bottom: 1px solid var(--sk-border); }
+.sk-reel-title { margin: 0; font-family: var(--sk-sans); font-size: 48px; font-weight: 400; line-height: 1.05; color: var(--sk-fg); }
+.sk-reel-credits { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 14px 0 0; font-family: var(--sk-sans); font-size: 15px; line-height: 1.3; color: var(--sk-muted); }
 /* Abschluss: Foto neben zwei Zeilen (E-Mail, Instagram), gleiche Schrift, Größe und Stärke. Foto so hoch wie der Textblock:
    erste Zeile bündig mit der Oberkante, letzte mit der Unterkante des Fotos. */
 .sk-reel-sign { display: flex; gap: 16px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--sk-border); }
@@ -85,7 +87,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 @media (hover: hover) { .cp[data-scrub] .cp-bigplay { display: none; } }
 .cp[data-scrub].cp-playing .cp-video { cursor: pointer; }
 .sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
-@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-head { font-size: 22px; margin-bottom: 32px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } .sk-reel-sign { margin-top: 40px; } }
+@media (max-width: 640px) { .sk-reel { padding: 0 24px 64px; } .sk-reel-head { margin-bottom: 32px; padding-bottom: 20px; } .sk-reel-title { font-size: 30px; } .sk-reel-credits { margin-top: 10px; font-size: 14px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } .sk-reel-sign { margin-top: 40px; } }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
 .sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
 .sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }
