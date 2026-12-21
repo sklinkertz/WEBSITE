@@ -16,11 +16,13 @@ cpSync(join(root, 'tests/fixtures/sample.mp4'), join(out, 'media/sample.mp4'));
 cpSync(join(root, 'tests/fixtures/thumb.jpg'), join(out, 'media/thumb.jpg'));
 cpSync(join(root, 'tests/fixtures/sample-scrub.jpg'), join(out, 'media/sample-scrub.jpg'));
 cpSync(join(root, 'assets/headshot-reel.jpg'), join(out, 'media/headshot.jpg'));
+cpSync(join(root, 'assets/headshot-square.jpg'), join(out, 'media/headshot-square.jpg'));
 cpSync(join(root, '1_Design-CSS.css'), join(out, 'site.css'));
 
 const localize = (html) => html
   .replace(/href="\/([a-z0-9-]*)"/g, (_, p) => `href="#${p || 'work'}"`)
   .replace(/<img class="sk-reel-hero-img" src="[^"]+"/g, '<img class="sk-reel-hero-img" src="media/headshot.jpg"')
+  .replace(/<img class="sk-reel-sign-img" src="[^"]+"/g, '<img class="sk-reel-sign-img" src="media/headshot-square.jpg"')
   .replace(/<img src="https:\/\/[^"]+"/g, '<img src="media/thumb.jpg"')
   .replace(/data-src="[^"]+"/g, 'data-src="media/sample.mp4"')
   .replace(/data-scrub-src="[^"]+"/g, 'data-scrub-src="media/sample.mp4"');

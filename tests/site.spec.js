@@ -81,12 +81,15 @@ test.describe('Projektseite', () => {
 });
 
 test.describe('Reel', () => {
-  test('Kopf, 6 Player, kein Menü, kein Vollbild', async ({ page }) => {
+  test('Kopf (Projekttitel, Regie, Produktion), 6 Player, Abschluss, kein Menü, kein Vollbild', async ({ page }) => {
     await page.goto('/#reel-template');
     await expect(page.locator('.sk-reel .cp')).toHaveCount(6);
     await expect(page.locator('.sk-nav')).toBeHidden();
-    await expect(page.locator('.sk-reel-head span')).toHaveCount(3);
-    await expect(page.locator('.sk-reel-hero-img')).toBeVisible();
+    await expect(page.locator('.sk-reel-title')).toBeVisible();
+    await expect(page.locator('.sk-reel-credits span')).toHaveCount(2);
+    await expect(page.locator('.sk-reel-sign-img')).toBeVisible();
+    await expect(page.locator('.sk-reel-sign-text a')).toHaveCount(2);
+    await expect(page.locator('.sk-reel-sign-text a').nth(1)).toHaveAttribute('href', /instagram\.com\/klinkewhoop/);
     const fsVisible = await page.locator('.sk-reel .cp-fs').evaluateAll((els) => els.some((e) => e.offsetParent !== null));
     expect(fsVisible).toBe(false);
   });
@@ -222,5 +225,84 @@ test.describe('Scrubbing: Flüssigkeit', () => {
     await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
     await expect.poll(() => players.nth(1).evaluate((e) => e._skFrames.count), { timeout: 15000 }).toBeGreaterThan(2);
     expect(await players.nth(0).locator('.cp-video').evaluate((v) => v.paused)).toBe(false);
+  });
+});
+
+// ---------- Design: weißer Hintergrund, Schwarz als Signalfarbe, Pink beim Scrubben ----------
+const rgb = (loc, prop) => loc.evaluate((e, p) => getComputedStyle(e)[p], prop);
+
+test.describe('Design', () => {
+  test('Weißer Hintergrund, schwarze Signalfarbe im Menü', async ({ page }) => {
+    await page.goto('/');
+    expect(await rgb(page.locator('body'), 'backgroundColor')).toBe('rgb(255, 255, 255)');
+    expect(await rgb(page.locator('.sk-nav a').first(), 'color')).toBe('rgb(0, 0, 0)');
+  });
+
+  test('Scrub-Linie auf der Karte ist pink (#ff3d9a)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Kein Hover auf Touch-Geräten');
+    await page.goto('/');
+    const card = page.locator('.sk-card[data-scrub-src]').first();
+    const box = await card.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    expect(await rgb(card.locator('.sk-card-bar'), 'backgroundColor')).toBe('rgb(255, 61, 154)');
+  });
+
+  test('Reel: Timeline pink beim Scrubben, weiß beim Abspielen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Kein Hover auf Touch-Geräten');
+    await page.goto('/#reel-template');
+    const player = page.locator('.sk-reel .cp').first();
+    await player.scrollIntoViewIfNeeded();
+    const box = await player.boundingBox();
+    const y = box.y + box.height * 0.4;
+    await page.mouse.move(box.x + box.width * 0.3, y);
+    await page.mouse.move(box.x + box.width * 0.5, y);
+    await expect(player).toHaveClass(/sk-scrubbing/);
+    expect(await rgb(player.locator('.cp-tl-progress'), 'backgroundColor')).toBe('rgb(255, 61, 154)');
+    await page.mouse.click(box.x + box.width * 0.5, y);
+    await expect(player).not.toHaveClass(/sk-scrubbing/);
+    expect(await rgb(player.locator('.cp-tl-progress'), 'backgroundColor')).toBe('rgb(255, 255, 255)');
+  });
+});
+
+// ---------- Reel: Geometrie ----------
+test.describe('Reel: Geometrie', () => {
+  test('Logo, Titel, Filme und Abschluss beginnen auf derselben linken Kante, enden auf derselben rechten', async ({ page }) => {
+    await page.goto('/#reel-template');
+    const edges = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return {
+        left: ['.sk-logo', '.sk-reel-title', '.sk-reel-grid', '.sk-reel-sign'].map((s) => Math.round(r(s).left)),
+        right: ['.sk-reel-head', '.sk-reel-grid', '.sk-reel-sign'].map((s) => Math.round(r(s).right)),
+      };
+    });
+    expect(new Set(edges.left).size).toBe(1);
+    expect(new Set(edges.right).size).toBe(1);
+  });
+
+  test('Abstand zum Abschluss = Reihenabstand der Filme', async ({ page }) => {
+    await page.goto('/#reel-template');
+    const g = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('.sk-reel-item')].map((e) => e.getBoundingClientRect());
+      const cols = getComputedStyle(document.querySelector('.sk-reel-grid')).gridTemplateColumns.split(' ').length;
+      const sign = document.querySelector('.sk-reel-sign').getBoundingClientRect();
+      return { rowGap: Math.round(items[cols].top - items[0].bottom), toSign: Math.round(sign.top - items[items.length - 1].bottom) };
+    });
+    expect(g.toSign).toBe(g.rowGap);
+  });
+
+  test('Abschluss: Foto so hoch wie der Textblock, E-Mail und Instagram in gleicher Schrift', async ({ page, browserName }) => {
+    await page.goto('/#reel-template');
+    const s = await page.evaluate(() => {
+      const img = document.querySelector('.sk-reel-sign-img').getBoundingClientRect();
+      const txt = document.querySelector('.sk-reel-sign-text').getBoundingClientRect();
+      const st = [...document.querySelectorAll('.sk-reel-sign-text > *')].map((e) => {
+        const c = getComputedStyle(e); return [c.fontFamily, c.fontSize, c.fontWeight, c.color].join('|');
+      });
+      return { imgTop: img.top, imgBottom: img.bottom, txtTop: txt.top, txtBottom: txt.bottom, styles: st };
+    });
+    expect(Math.abs(s.imgTop - s.txtTop)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(s.imgBottom - s.txtBottom)).toBeLessThanOrEqual(0.5);
+    expect(new Set(s.styles).size).toBe(1);
+    test.info().annotations.push({ type: 'Hinweis', description: browserName === 'firefox' ? 'Firefox beschneidet Zeilen nicht auf Großbuchstaben/Grundlinie (text-box), Buchstaben können bis 2 px abweichen' : 'Zeilen auf Großbuchstaben/Grundlinie beschnitten' });
   });
 });
