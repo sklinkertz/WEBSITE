@@ -65,11 +65,14 @@ body:has(.sk-reel) .sk-nav { display: none; }
 body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
 .sk-reel-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 0 48px; font-family: var(--sk-sans); font-size: 28px; line-height: 1.2; color: var(--sk-fg); }
-/* Abschluss: Foto, Name und E-Mail auf einer Linie, mittig zur Bildhöhe */
-.sk-reel-sign { display: flex; align-items: center; gap: 16px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--sk-border); }
-.sk-reel-sign-img { width: 56px; height: 56px; object-fit: cover; flex: none; background: var(--sk-placeholder); }
-.sk-reel-sign-name { font-family: var(--sk-sans); font-size: 16px; color: var(--sk-fg); }
-.sk-reel-sign-mail { margin-left: auto; font-size: 13px; color: var(--sk-accent); }
+/* Abschluss: Foto neben drei Zeilen (E-Mail, Ort, Instagram). Foto genau so hoch wie der Textblock:
+   erste Zeile bündig mit der Oberkante, letzte mit der Unterkante des Fotos. */
+.sk-reel-sign { display: flex; gap: 16px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--sk-border); }
+.sk-reel-sign-img { width: 66px; height: 66px; object-fit: cover; flex: none; background: var(--sk-placeholder); }
+.sk-reel-sign-text { display: flex; flex-direction: column; justify-content: space-between; height: 66px; font-family: var(--sk-sans); font-size: 15px; line-height: 1; }
+.sk-reel-sign-text > * { display: block; text-box: trim-both cap alphabetic; } /* Zeilen auf Großbuchstaben und Grundlinie beschnitten */
+.sk-reel-sign-text a { color: var(--sk-accent); }
+.sk-reel-sign-text .sk-muted { color: var(--sk-muted); }
 .sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
 .cp.sk-scrubbing .cp-tl-progress, .cp.sk-scrubbing .cp-tl-thumb { background: var(--sk-scrub); }
@@ -83,7 +86,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 @media (hover: hover) { .cp[data-scrub] .cp-bigplay { display: none; } }
 .cp[data-scrub].cp-playing .cp-video { cursor: pointer; }
 .sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
-@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-head { font-size: 22px; margin-bottom: 32px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } .sk-reel-sign { flex-wrap: wrap; margin-top: 40px; } .sk-reel-sign-mail { margin-left: 72px; width: 100%; } }
+@media (max-width: 640px) { .sk-reel { padding: 0 16px 64px; } .sk-reel-head { font-size: 22px; margin-bottom: 32px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } .sk-reel-sign { margin-top: 40px; } }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
 .sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
 .sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }
