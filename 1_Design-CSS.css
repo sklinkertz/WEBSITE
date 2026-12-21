@@ -76,6 +76,11 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel-sign-text a { color: var(--sk-accent); }
 .sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
+/* Zeitstrahl im Player schmaler (Klickfläche bleibt 16 px hoch) */
+.sk-project .cp .cp-tl-track, .sk-reel .cp .cp-tl-track { height: 2px; }
+.sk-project .cp .cp-timeline:hover .cp-tl-track, .sk-project .cp.cp-scrubbing .cp-tl-track,
+.sk-reel .cp .cp-timeline:hover .cp-tl-track, .sk-reel .cp.cp-scrubbing .cp-tl-track { height: 3px; }
+.sk-project .cp .cp-tl-thumb, .sk-reel .cp .cp-tl-thumb { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
 .cp.sk-scrubbing .cp-tl-progress, .cp.sk-scrubbing .cp-tl-thumb { background: var(--sk-scrub); }
 .sk-reel .cp { --cp-accent: #fff; font-family: var(--sk-mono); font-size: 12px; }
 .cp[data-no-fullscreen] .cp-fs { display: none; }
