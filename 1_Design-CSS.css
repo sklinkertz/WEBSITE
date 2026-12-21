@@ -86,6 +86,9 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
    Ergebnis: sichtbare Kanten genau 10 px vom Rand, bündig mit dem Zeitstrahl. */
 .sk-project .cp .cp-row > .cp-btn:first-child svg, .sk-reel .cp .cp-row > .cp-btn:first-child svg { transform: translateX(-2px); }
 .sk-project .cp.cp-playing .cp-row > .cp-btn:first-child svg, .sk-reel .cp.cp-playing .cp-row > .cp-btn:first-child svg { transform: none; }
+/* Einheitliche Abstände in der Steuerleiste: sichtbar 10 px zwischen Play, Lautsprecher, Regler und Zeit
+   (wie der Abstand zum Rand). Gemessen an den sichtbaren Symbolen, nicht an ihren Feldern. */
+.sk-project .cp .cp-vol, .sk-reel .cp .cp-vol { margin-left: -18px; gap: 3px; }
 .cp.sk-scrubbing .cp-tl-progress, .cp.sk-scrubbing .cp-tl-thumb { background: var(--sk-scrub); }
 .sk-reel .cp { --cp-accent: #fff; font-family: var(--sk-mono); font-size: 12px; }
 .cp[data-no-fullscreen] .cp-fs { display: none; }
