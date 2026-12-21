@@ -71,11 +71,9 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel-credits > span { text-box: trim-both cap alphabetic; } /* Zeile endet exakt auf der Grundlinie */
 /* Abschluss: Foto neben zwei Zeilen (E-Mail, Instagram), gleiche Schrift, Größe und Stärke. Foto so hoch wie der Textblock:
    erste Zeile bündig mit der Oberkante, letzte mit der Unterkante des Fotos. */
-.sk-reel-contact { display: flex; gap: 16px; }
-.sk-reel-contact-img { width: 40px; height: 40px; object-fit: cover; flex: none; background: var(--sk-placeholder); }
-.sk-reel-contact-text { display: flex; flex-direction: column; justify-content: space-between; height: 40px; font-family: var(--sk-sans); font-size: 16px; font-weight: 400; line-height: 1; }
-.sk-reel-contact-text > * { display: block; text-box: trim-both cap alphabetic; } /* Zeilen auf Großbuchstaben und Grundlinie beschnitten */
-.sk-reel-contact-text a { color: var(--sk-accent); }
+.sk-reel-contact { display: flex; flex-direction: column; justify-content: space-between; height: 40px; text-align: right; font-family: var(--sk-sans); font-size: 16px; font-weight: 400; line-height: 1; }
+.sk-reel-contact > * { display: block; text-box: trim-both cap alphabetic; } /* Zeilen auf Großbuchstaben und Grundlinie beschnitten: untere Zeile endet auf der Credits-Grundlinie */
+.sk-reel-contact a { color: var(--sk-accent); }
 .sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
 .cp.sk-scrubbing .cp-tl-progress, .cp.sk-scrubbing .cp-tl-thumb { background: var(--sk-scrub); }
@@ -89,7 +87,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 @media (hover: hover) { .cp[data-scrub] .cp-bigplay { display: none; } }
 .cp[data-scrub].cp-playing .cp-video { cursor: pointer; }
 .sk-reel-caption { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 13px; line-height: 1.4; }
-@media (max-width: 640px) { .sk-reel { padding: 0 24px 64px; } .sk-reel-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; padding-bottom: 24px; } .sk-reel-contact { margin-top: 24px; } .sk-reel-title { font-size: 30px; } .sk-reel-credits { margin-top: 15px; font-size: 14px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
+@media (max-width: 640px) { .sk-reel { padding: 0 24px 64px; } .sk-reel-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; padding-bottom: 24px; } .sk-reel-contact { margin-top: 24px; text-align: left; } .sk-reel-title { font-size: 30px; } .sk-reel-credits { margin-top: 15px; font-size: 14px; } .sk-reel-grid { grid-template-columns: 1fr; row-gap: 40px; } }
 .sk-info { margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 32px; }
 .sk-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 16px 64px; }
 .sk-credits h1 { margin: 0; font-family: var(--sk-sans); font-weight: 400; font-size: 24px; line-height: 1.3; }
