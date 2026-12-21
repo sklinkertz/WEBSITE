@@ -2,9 +2,8 @@
      REEL-VORLAGE: individuelles Reel für Regie und Produktion.
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
      1. Oben die Namen eintragen: Regie, Projekt, Produktion (ohne Labels).
-        Fotoband (flach, 5:1): assets/headshot-reel.jpg in Cargo hochladen und den Link in src eintragen.
-        Ausschnitt verschieben: object-position, z. B. "center 40%" (zweiter Wert = vertikal, 40% = Augenhöhe).
-     2. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
+     2. Abschluss unten: assets/headshot-square.jpg in Cargo hochladen und den Link in src eintragen.
+     3. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
      Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
      Das Website-Menü ist auf Reel-Seiten automatisch ausgeblendet.
      Kein data-autoplay: hier startet nichts von allein, es läuft immer nur ein Film.
@@ -12,14 +11,11 @@
      data-no-fullscreen: kein Vollbild.
      ============================================================ -->
 <div class="sk-reel">
-  <div class="sk-reel-hero">
-    <img class="sk-reel-hero-img" src="https://example.com/simon-klinkertz.jpg" alt="Simon Klinkertz" style="object-position: center 40%;">
-    <p class="sk-reel-head">
-      <span>Camiller Summervalli</span>
-      <span>MoMa - Time goes by</span>
-      <span>Somesuch</span>
-    </p>
-  </div>
+  <p class="sk-reel-head">
+    <span>Camiller Summervalli</span>
+    <span>MoMa - Time goes by</span>
+    <span>Somesuch</span>
+  </p>
 
   <div class="sk-reel-grid">
     <section class="sk-reel-item">
@@ -52,4 +48,10 @@
       <p class="sk-reel-caption"><span>Client “Film Title”</span><span class="sk-muted">Director Name · Production Company</span></p>
     </section>
   </div>
+
+  <footer class="sk-reel-sign">
+    <img class="sk-reel-sign-img" src="https://example.com/simon-klinkertz-square.jpg" alt="Simon Klinkertz">
+    <span class="sk-reel-sign-name">Edited by Simon Klinkertz</span>
+    <a class="sk-reel-sign-mail" href="mailto:klinkertzsimon@gmail.com">klinkertzsimon@gmail.com</a>
+  </footer>
 </div>
