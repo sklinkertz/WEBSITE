@@ -1,10 +1,10 @@
 /* ============================================================
    Simon Klinkertz — Cargo Site CSS
    In Cargo: Design → "CSS" (Edit CSS) öffnen, alles ersetzen/einfügen.
-   Schriften: IBM Plex Mono (Text) + Space Grotesk (Titel) — in Cargo
+   Schriften: IBM Plex Mono (Text) + Familjen Grotesk (Titel) — in Cargo
    unter Design → Typografie auswählen oder per @import unten laden.
    ============================================================ */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Space+Grotesk:wght@400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Familjen+Grotesk:wght@400&display=swap");
 
 :root {
   --sk-bg: #ffffff;
@@ -15,7 +15,7 @@
   --sk-placeholder: #ececec; /* Fläche, solange Bilder laden */
   --sk-scrub: #ff3d9a;    /* Zeitstrahl beim Scrubben (Karten und Reel) */
   --sk-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --sk-sans: "Space Grotesk", ui-sans-serif, sans-serif;
+  --sk-sans: "Familjen Grotesk", ui-sans-serif, sans-serif;
 }
 
 body, .content, [id="site"], .page, bodycopy {
