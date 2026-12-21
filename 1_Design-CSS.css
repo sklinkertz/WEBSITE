@@ -76,16 +76,6 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-reel-sign-text a { color: var(--sk-accent); }
 .sk-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
 .sk-reel .sk-player, .sk-reel .cp { width: 100%; margin: 0; }
-/* Player-Steuerung näher an den Rand: Symbole 10 px vom linken/rechten und unteren Rand,
-   Play-Symbol bündig mit dem Anfang des Zeitstrahls, Vollbild-Symbol bündig mit dessen Ende */
-.sk-project .cp .cp-controls, .sk-reel .cp .cp-controls { padding: 24px 10px 1px; }
-.sk-project .cp .cp-row > .cp-btn:first-child, .sk-reel .cp .cp-row > .cp-btn:first-child { margin-left: -9.5px; }
-.sk-project .cp .cp-row > .cp-btn:last-child, .sk-reel .cp .cp-row > .cp-btn:last-child { margin-right: -6.5px; }
-/* Optischer Ausgleich (gemessen): die Symbole sitzen in ihren Feldern nicht am Rand. Die Felder rücken nach außen,
-   das Play-Dreieck sitzt 2 px weiter innen als die Pause-Balken und wird nur als Symbol verschoben (nichts springt).
-   Ergebnis: sichtbare Kanten genau 10 px vom Rand, bündig mit dem Zeitstrahl. */
-.sk-project .cp .cp-row > .cp-btn:first-child svg, .sk-reel .cp .cp-row > .cp-btn:first-child svg { transform: translateX(-2px); }
-.sk-project .cp.cp-playing .cp-row > .cp-btn:first-child svg, .sk-reel .cp.cp-playing .cp-row > .cp-btn:first-child svg { transform: none; }
 .cp.sk-scrubbing .cp-tl-progress, .cp.sk-scrubbing .cp-tl-thumb { background: var(--sk-scrub); }
 .sk-reel .cp { --cp-accent: #fff; font-family: var(--sk-mono); font-size: 12px; }
 .cp[data-no-fullscreen] .cp-fs { display: none; }
