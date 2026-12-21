@@ -2,7 +2,7 @@
      REEL-VORLAGE: individuelles Reel für Regie und Produktion.
      In Cargo eine neue (versteckte) Seite anlegen und diesen Block einfügen.
      1. Oben eintragen: Projekt als Titel, darunter Regie und Produktion (ohne Labels).
-     2. Abschluss unten: assets/headshot-square.jpg in Cargo hochladen und den Link in src eintragen.
+     2. Kontakt oben rechts im Kopf: assets/headshot-square.jpg in Cargo hochladen und den Link in src eintragen.
      3. Pro Film: data-src (MP4 oder HLS .m3u8), optional data-poster, Titel und Credits.
      Raster: 2 Spalten × 3 Reihen (6 Filme). Auf dem Handy 1 Spalte.
      Das Website-Menü ist auf Reel-Seiten automatisch ausgeblendet.
@@ -12,8 +12,17 @@
      ============================================================ -->
 <div class="sk-reel">
   <header class="sk-reel-head">
-    <h1 class="sk-reel-title">MoMa - Time goes by</h1>
-    <p class="sk-reel-credits"><span>Camiller Summervalli</span><span>Somesuch</span></p>
+    <div class="sk-reel-info">
+      <h1 class="sk-reel-title">MoMa - Time goes by</h1>
+      <p class="sk-reel-credits"><span>Camiller Summervalli</span><span>Somesuch</span></p>
+    </div>
+    <div class="sk-reel-contact">
+      <img class="sk-reel-contact-img" src="https://example.com/simon-klinkertz-square.jpg" alt="Simon Klinkertz">
+      <div class="sk-reel-contact-text">
+        <a href="mailto:klinkertzsimon@gmail.com">klinkertzsimon@gmail.com</a>
+        <a href="https://www.instagram.com/klinkewhoop/">@klinkewhoop</a>
+      </div>
+    </div>
   </header>
 
   <div class="sk-reel-grid">
@@ -48,11 +57,4 @@
     </section>
   </div>
 
-  <footer class="sk-reel-sign">
-    <img class="sk-reel-sign-img" src="https://example.com/simon-klinkertz-square.jpg" alt="Simon Klinkertz">
-    <div class="sk-reel-sign-text">
-      <a href="mailto:klinkertzsimon@gmail.com">klinkertzsimon@gmail.com</a>
-      <a href="https://www.instagram.com/klinkewhoop/">@klinkewhoop</a>
-    </div>
-  </footer>
 </div>
