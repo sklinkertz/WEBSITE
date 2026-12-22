@@ -106,7 +106,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-muted { color: var(--sk-muted); margin: 0; }
 .sk-email { display: block; margin: 12px 0 24px; font-family: var(--sk-sans); font-size: 48px; line-height: 1; color: var(--sk-accent); }
 .sk-email:hover { opacity: .7; }
-@media (max-width: 767px) { .sk-email { font-size: 24px; } }
+@media (max-width: 767px) { .sk-email { font-size: 24px; margin-bottom: 17px; } } /* 17px: optisch gleicher Abstand über und unter der E-Mail */
 .sk-bio { margin-top: 96px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 48px; font-size: 14px; line-height: 1.585; }
 .sk-bio img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
 .sk-bio h1 { margin: 0 0 32px; font-family: var(--sk-sans); font-weight: 400; font-size: 30px; line-height: 1.17; }
