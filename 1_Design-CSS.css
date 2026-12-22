@@ -111,7 +111,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-bio img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
 .sk-bio h1 { margin: 0 0 32px; font-family: var(--sk-sans); font-weight: 400; font-size: 30px; line-height: 1.17; }
 .sk-bio p { margin: 0 0 16px; color: var(--sk-muted); }
-@media (max-width: 767px) { .sk-bio { grid-template-columns: 1fr; } }
+@media (max-width: 767px) { .sk-bio { grid-template-columns: 1fr; margin-top: 53px; } } /* 53px: optisch gleicher Abstand über und unter dem Bild */
 .sk-about h2 { margin: 96px 0 40px; font-family: var(--sk-sans); font-weight: 400; font-size: 30px; line-height: 1.17; }
 .sk-awards { list-style: none; margin: 0 0 16px; padding: 0; }
 .sk-awards li { display: grid; grid-template-columns: 80px 1fr; gap: 16px; padding: 8px 0; border-top: 1px solid var(--sk-border); line-height: 1.34; }
