@@ -467,6 +467,7 @@
     var nodes = document.querySelectorAll(SELECTOR);
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
+      if (!n.getAttribute('data-src') && !n.getAttribute('data-scrub-sprite')) continue; // noch kein Film eingetragen
       var p = window.CheesyPlayer.mount(n);
       if (n._skSetup) continue;
       n._skSetup = true;

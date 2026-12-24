@@ -57,6 +57,8 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Projektseite / Player ---------- */
 .sk-project { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
 .sk-player, .sk-project iframe { display: block; width: 95%; margin: 0 auto; aspect-ratio: 16/9; height: auto; background: #141414; border: 0; }
+/* Noch kein Film eingetragen: helle Fläche wie bei den Karten */
+.sk-player[data-src=""] { background: var(--sk-placeholder); }
 /* Player "Website Player SIMON K" (Skript: 3_Player-Script.html) */
 .sk-project .cp { --cp-accent: #fff; width: 95%; margin: 0 auto; font-family: var(--sk-mono); font-size: 12px; }
 .sk-project .cp.cp-fullscreen { width: 100%; margin: 0; }
@@ -98,6 +100,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-arrow:hover { opacity: .7; }
 @media (max-width: 767px) {
   .sk-info { flex-direction: column; align-items: center; gap: 24px; }
+  .sk-credits h1 { text-align: center; text-wrap: balance; }
   .sk-credits { order: 1; } .sk-arrow-next { order: 2; } .sk-arrow-back { order: 3; }
 }
 
