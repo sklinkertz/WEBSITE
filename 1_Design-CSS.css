@@ -140,6 +140,6 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-privacy section { grid-row: span 11; }
 .sk-privacy p a { text-decoration: underline; text-underline-offset: 3px; }
 .sk-privacy strong { font-weight: 400; color: var(--sk-fg); }
-/* Imprint ohne Menü; der Name oben links führt weiter zur Übersicht */
-body:has(.sk-imprint:not(.sk-privacy)) .sk-nav { display: none; }
+/* Imprint und Privacy ohne Menü; der Name oben links führt weiter zur Übersicht */
+body:has(.sk-imprint) .sk-nav { display: none; }
 @media (max-width: 767px) { .sk-imprint { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 64px; } .sk-imprint section { grid-row: auto; grid-template-rows: none; row-gap: 32px; } .sk-privacy a { overflow-wrap: anywhere; } }
