@@ -41,3 +41,14 @@ Ohne `data-scrub-sprite` funktioniert alles weiter wie bisher (Standbilder aus d
 `tools/make-scrub-sprite.sh FILM.mp4 SPALTEN REIHEN BREITE`, Standard `10 10 320`.
 Mehr Standbilder (z. B. `12 12`) = feiner, aber größere Datei. `data-scrub-grid` muss zu
 SPALTEN × REIHEN passen.
+
+## make-project-assets.sh (Mac)
+
+Erzeugt pro Projekt Film, Vorschaubild und Scrub-Bild in einem Durchgang:
+
+    tools/make-project-assets.sh MASTER SLUG TIMECODE [ZIELORDNER]
+    tools/make-project-assets.sh ~/Masters/First-Speech.mov the-first-speech 00:00:42
+
+Ergebnis (Standard: Ordner `upload/`): `films/SLUG.mp4`, `posters/SLUG.jpg`, `scrub/SLUG-scrub.jpg`.
+Den ganzen Ordner `upload/` zu bunny.net hochladen, die Unterordner bleiben erhalten.
+Voraussetzung: `brew install ffmpeg`. Der Master wird nicht verändert.
