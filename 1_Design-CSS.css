@@ -124,7 +124,7 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-list { color: var(--sk-muted); line-height: 1.95; }
 
 /* ---------- Imprint ---------- */
-.sk-foot { padding: 0 24px 32px; font-size: 12px; }
+.sk-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); background: var(--sk-bg); font-size: 12px; line-height: 16px; }
 .sk-foot a { color: var(--sk-accent); transition: opacity .2s; }
 .sk-foot a:hover { opacity: .7; }
 /* Zwei Sprachen nebeneinander; gemeinsame Zeilen halten alle Überschriften auf gleicher Höhe */
