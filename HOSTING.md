@@ -10,7 +10,7 @@
 ## Einrichtung in Cloudflare (einmalig)
 
 1. dash.cloudflare.com → **Workers & Pages** → **Create application** → **Import a repository** → GitHub verbinden → `sklinkertz/WEBSITE`.
-2. Projektname `simon-klinkertz-website` (muss zum `name` in `wrangler.jsonc` passen).
+2. Worker-Name muss dem `name` in `wrangler.jsonc` entsprechen (derzeit `cloudflare-hosting`).
 3. Produktions-Branch: zum Testen `cloudflare-hosting`, später `main`.
 4. **Build command:** `node build.js`
 5. **Deploy command:** Standard lassen (`npx wrangler deploy`).
