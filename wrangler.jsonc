@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers mit statischen Dateien: liefert den Ordner dist/ aus, den build.js erzeugt.
+  "name": "simon-klinkertz-website",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}
