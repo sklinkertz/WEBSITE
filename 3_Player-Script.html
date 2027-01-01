@@ -502,3 +502,17 @@
   document.head.appendChild(js);
 })();
 </script>
+<script>
+// Seitentyp als Klasse am body (Reel, Imprint/Privacy): Menü ausblenden ohne :has() im CSS.
+(function () {
+  function mode() {
+    var b = document.body; if (!b) return;
+    b.classList.toggle('sk-mode-reel', !!document.querySelector('.sk-reel'));
+    b.classList.toggle('sk-mode-imprint', !!document.querySelector('.sk-imprint'));
+  }
+  var queued = false;
+  function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; mode(); }); }
+  mode();
+  new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>

@@ -64,9 +64,10 @@ a { color: inherit; text-decoration: none; }
 /* Player "Website Player SIMON K" (Skript: 3_Player-Script.html) */
 .sk-project .cp { --cp-accent: #fff; width: 95%; margin: 0 auto; font-family: var(--sk-mono); font-size: 12px; }
 .sk-project .cp.cp-fullscreen { width: 100%; margin: 0; }
+/* Seitentyp-Klassen am body (sk-mode-reel, sk-mode-imprint) setzt 3_Player-Script.html; Cargos CSS-Editor lehnt Selektoren mit Funktion in der Pseudoklasse ab. */
 /* Reel-Seiten (reel-template.html): Projekttitel groß, Regie und Produktion darunter, Filme 2 × 3, Foto als Abschluss, kein Menü */
-body:has(.sk-reel) .sk-nav { display: none; }
-body:has(.sk-reel) .sk-logo { pointer-events: none; }
+body.sk-mode-reel .sk-nav { display: none; }
+body.sk-mode-reel .sk-logo { pointer-events: none; }
 .sk-reel { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
 .sk-reel-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 32px; margin: 0 0 40px; padding-bottom: 28px; border-bottom: 1px solid var(--sk-border); }
 /* Kontakt rechts im Kopf: Unterkante des Fotos = Grundlinie der Credits */
@@ -141,5 +142,5 @@ body:has(.sk-reel) .sk-logo { pointer-events: none; }
 .sk-privacy p a { text-decoration: underline; text-underline-offset: 3px; }
 .sk-privacy strong { font-weight: 400; color: var(--sk-fg); }
 /* Imprint und Privacy ohne Menü; der Name oben links führt weiter zur Übersicht */
-body:has(.sk-imprint) .sk-nav { display: none; }
+body.sk-mode-imprint .sk-nav { display: none; }
 @media (max-width: 767px) { .sk-imprint { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 64px; } .sk-imprint section { grid-row: auto; grid-template-rows: none; row-gap: 32px; } .sk-privacy a { overflow-wrap: anywhere; } }
